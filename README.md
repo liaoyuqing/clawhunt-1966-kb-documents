@@ -1,6 +1,6 @@
 # clawhunt-1966-kb-documents
 
-会员空间平台 · 工作台「知识库管理页」`/kb/admin/documents`：左侧 **空间 > 类别** 两级树，右侧 8 列文档表格（标题、类别、负责人、可见范围徽标、状态、当前版本、下次复审日期、最近入库状态），筛选条（类别 / 负责人 / 状态 / 复审到期 7 天内、已逾期 / 关键字），上传弹窗与 URL 导入弹窗共用一套元数据表单，上传后按 3 秒间隔轮询入库阶段并在行内显示。
+会员空间平台 · 工作台「知识库管理页」`/kb/admin/documents`：左侧 **空间 > 类别** 两级树，右侧 8 列文档表格（标题、类别、负责人、可见范围徽标、状态、当前版本、下次复审日期、最近入库状态），筛选条（类别 / 负责人 / 状态 / 复审到期 7 天内、已逾期 / 关键字），上传弹窗与 URL 导入弹窗共用一套元数据表单，上传后按 3 秒间隔轮询入库阶段并在行内显示（连续未完成超过 3 跳后间隔退避到 6 秒，同时轮询不超过 3 篇）。
 
 React 18 + TypeScript + TDesign React；后端接口全部走 mock 桩（`src/services/mockService.ts`），对应 `GET /api/v1/kb/documents`。
 
@@ -42,7 +42,7 @@ npm run serve          # 另开一个终端：把 dist/ 静态托管到 5196（�
 
 ```bash
 npm run typecheck      # tsc --noEmit，预期无输出、EXIT=0
-npm run test:run       # vitest run，预期 Test Files 7 passed / Tests 46 passed
+npm run test:run       # vitest run，预期 Test Files 7 passed / Tests 48 passed
 npm run build          # vite build，预期 "✓ built in ..."、EXIT=0
 ```
 
@@ -69,7 +69,7 @@ src/pages/kb/admin/documents/
   SpaceTree.tsx        空间 > 类别 两级树（可折叠，含文档数）
   DocTable.tsx         8 列表格；列表级空/加载/报错 与 行级入库失败在此分岔渲染
   UploadModal.tsx      上传弹窗：拖拽/选择文件 + 共用元数据表单 + 提交闸门
-  UrlImportModal.tsx   URL 导入弹窗：同一套元数据 + http(s) 地址校验
+  UrlImportModal.tsx   URL 导入弹窗：同一套元数据 + 来源地址只收 https 校验
   IngestProgress.tsx   行内入库阶段条（uploaded→parsing→chunking→embedding→ready/failed）
   MetaFields.tsx       两个弹窗共用的字段区
   metaForm.ts          字段定义、必填校验、payload 映射（纯函数，可单测）
@@ -79,7 +79,7 @@ src/utils/buildQueryParams.ts   筛选 -> 查询参数（纯函数）
 src/utils/date.ts               逾期 / 即将到期 / 评审徽标（纯函数）
 src/services/mockService.ts     接口桩：按查询参数过滤 + 排序，记录请求 URL
 src/mock/{spaces,docs,owners}.json  全部虚构数据
-tests/                         7 个 spec，46 条用例
+tests/                         7 个 spec，48 条用例
 docs/screenshots/              14 张 PNG
 docs/checks/                   机器可读日志（固定字段：AC｜状态项｜期望值｜实测值｜证据文件）
 scripts/                       serve / screenshot / evidence-logs

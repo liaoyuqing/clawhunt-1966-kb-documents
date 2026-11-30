@@ -152,24 +152,49 @@ describe("AC4 上传弹窗必填闸门（逐字段矩阵 + 提交调用次数）
   });
 });
 
-describe("AC4 补充：URL 导入弹窗共用同一套元数据校验", () => {
-  it("ftp:// 与空地址都不可提交，合法 https 才可用；提交 payload 带 url 与全部元数据", async () => {
+describe("AC4 补充：URL 导入弹窗共用同一套元数据校验（来源地址只收 https）", () => {
+  const BAD_URLS: Array<[string, string]> = [
+    ["空地址", ""],
+    ["ftp 协议", "ftp://example.com/doc"],
+    ["明文 http", "http://docs.example.com/guide"],
+    ["内嵌账号密码", "https://user:pass@evil.example.com/x"],
+    ["非 URL 串", "example.com/guide"],
+    ["javascript 伪协议", "javascript:alert(1)"],
+  ];
+
+  it("六种非法来源地址逐一被拦：按钮 disabled 且提交 0 次", async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn();
     render(<UrlImportModal visible spaces={ALL_SPACES} owners={ALL_OWNERS} defaultSpaceId="sp-sop" onClose={() => {}} onSubmit={onSubmit} />);
     await fillAllMeta(user);
     const urlInput = screen.getByTestId("field-url");
     const submit = () => screen.getByTestId("url-submit") as HTMLButtonElement;
-    expect(submit().disabled).toBe(true);
 
-    await user.type(urlInput, "ftp://example.com/doc");
-    expect(submit().disabled).toBe(true);
-    expect(screen.getByTestId("error-url").textContent).toContain("仅支持 http / https 地址");
+    expect(submit().disabled).toBe(true); // 空地址起点即不可提交
+    for (const [label, value] of BAD_URLS) {
+      await user.clear(urlInput);
+      if (value !== "") await user.type(urlInput, value);
+      expect(submit().disabled, label + " 应被拦截").toBe(true);
+      expect(submit().getAttribute("data-enabled")).toBe("false");
+    }
+    await user.click(submit());
+    expect(onSubmit).toHaveBeenCalledTimes(0);
+  });
 
+  it("正向对照：同一表单只把地址换成合法 https 就立刻可提交，payload 带 url 与全部元数据", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    render(<UrlImportModal visible spaces={ALL_SPACES} owners={ALL_OWNERS} defaultSpaceId="sp-sop" onClose={() => {}} onSubmit={onSubmit} />);
+    await fillAllMeta(user);
+    const urlInput = screen.getByTestId("field-url");
+
+    await user.type(urlInput, "http://docs.example.com/guide");
+    expect((screen.getByTestId("url-submit") as HTMLButtonElement).disabled).toBe(true);
     await user.clear(urlInput);
     await user.type(urlInput, "https://docs.example.com/guide/onboarding");
-    await waitFor(() => expect(submit().disabled).toBe(false));
-    await user.click(submit());
+    await waitFor(() => expect((screen.getByTestId("url-submit") as HTMLButtonElement).disabled).toBe(false));
+
+    await user.click(screen.getByTestId("url-submit"));
     expect(onSubmit).toHaveBeenCalledTimes(1);
     expect(onSubmit.mock.calls[0][0]).toMatchObject({
       url: "https://docs.example.com/guide/onboarding",
@@ -178,5 +203,20 @@ describe("AC4 补充：URL 导入弹窗共用同一套元数据校验", () => {
       ownerId: "u-2",
       visibility: "member",
     });
+  });
+
+  it("页面集成：URL 导入成功后关弹窗，表格首行出现新文档并提示标题", async () => {
+    const user = userEvent.setup();
+    render(<DocumentsPage scenario="ready" today={TODAY} />);
+    await waitFor(() => expect(screen.getByTestId("doc-table").getAttribute("data-state")).toBe("ready"));
+    await user.click(screen.getByTestId("open-url-import"));
+    await waitFor(() => expect(screen.getByTestId("url-modal")).toBeInTheDocument());
+    await fillAllMeta(user);
+    await user.type(screen.getByTestId("field-url"), "https://docs.example.com/guide/onboarding");
+    await waitFor(() => expect((screen.getByTestId("url-submit") as HTMLButtonElement).disabled).toBe(false));
+    await user.click(screen.getByTestId("url-submit"));
+    await waitFor(() => expect(screen.getByTestId("kb-toast")).toBeInTheDocument());
+    expect(screen.getByTestId("kb-toast").textContent).toContain("onboarding");
+    expect(screen.getByTestId("row-title-doc-new-1")).toBeInTheDocument();
   });
 });

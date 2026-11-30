@@ -4,7 +4,7 @@ import type { OwnerRef, SpaceNode } from "../../../../types";
 import { COLOR_INGEST_FAILED, COLOR_TEXT_MUTED } from "../../../../theme";
 import { MetaFields } from "./MetaFields";
 import type { MetaErrors, UploadMeta, UrlPayload } from "./metaForm";
-import { EMPTY_META, isValidUrl, validateMeta, toUrlPayload } from "./metaForm";
+import { EMPTY_META, URL_ERROR_TEXT, isValidUrl, validateMeta, toUrlPayload } from "./metaForm";
 
 export interface UrlImportModalProps {
   visible: boolean;
@@ -18,7 +18,7 @@ export interface UrlImportModalProps {
 
 /**
  * URL 导入弹窗：与文件上传共用元数据字段与校验（同一套 FIELD_LABEL / validateMeta），
- * 差别只有一个——没有文件必填项，多一个 http(s) 地址格式校验；ftp:// 等协议直接报错且不可提交。
+ * 差别只有一个——没有文件必填项，多一个 https 地址格式校验；ftp:// / 明文 http / 带账号密码的 URL 直接报错且不可提交。
  */
 export function UrlImportModal(props: UrlImportModalProps) {
   const { visible, spaces, owners, defaultSpaceId, onClose, onSubmit, onSubmitMock } = props;
@@ -44,7 +44,7 @@ export function UrlImportModal(props: UrlImportModalProps) {
   function submit() {
     setTouched(true);
     if (!urlReady) {
-      setUrlError(url.trim() === "" ? "请填写文档来源地址" : "仅支持 http / https 地址");
+      setUrlError(url.trim() === "" ? "请填写文档来源地址" : URL_ERROR_TEXT);
       return;
     }
     if (!canSubmit) return;
@@ -98,7 +98,7 @@ export function UrlImportModal(props: UrlImportModalProps) {
           />
           {(urlError || (touched && !urlReady)) && (
             <div className="kb-field-error" data-testid="error-url" role="alert" style={{ color: COLOR_INGEST_FAILED }}>
-              {urlError || "仅支持 http / https 地址"}
+              {urlError || URL_ERROR_TEXT}
             </div>
           )}
         </div>

@@ -1,5 +1,5 @@
 # AC3 筛选条件 -> 查询参数 对照表（纯函数实算）
-# 生成时间：2026-11-30T07:33:16.862Z
+# 生成时间：2026-11-30T08:58:27.918Z
 # 字段：AC编号 | 状态项 | 期望值 | 实测值 | 证据文件
 AC3 | 空筛选（只切空间） | 参数键齐全且无空值 | ?space_id=sp-sop&page=1&page_size=20  [space_id&page&page_size] 无空参 | tests/query-params.spec.ts
 AC3 | 单类别 cat-3 | 参数键齐全且无空值 | ?space_id=sp-sop&category_id=cat-3&page=1&page_size=20  [space_id&category_id&page&page_size] 无空参 | tests/query-params.spec.ts

@@ -1,8 +1,8 @@
 WROTE docs/checks/ac1-states.log (19 行)
 WROTE docs/checks/ac2-overdue.log (14 行)
 WROTE docs/checks/ac3-query.log (14 行)
-WROTE docs/checks/ac4-upload.log (11 行)
-WROTE docs/checks/polling.log (4 行)
+WROTE docs/checks/ac4-upload.log (14 行)
+WROTE docs/checks/polling.log (6 行)
 WROTE docs/checks/filter.log (5 行)
 WROTE docs/checks/shots-index.log (14 张)
 CONSOLE ERRORS 0

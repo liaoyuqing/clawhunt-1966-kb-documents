@@ -117,10 +117,13 @@ const ac4 = [
   line("AC4", "填全/按钮 disabled", "false", String(ev.uploadReady.disabled), S1 + "11-upload-ready.png"),
   line("AC4", "填全/data-enabled", "true", String(ev.uploadReady.enabled), S1 + "11-upload-ready.png"),
   line("AC4", "URL 弹窗 ftp:// 非法/按钮 disabled", "true", String(ev.urlInvalid.disabled), S1 + "13-url-invalid.png"),
-  line("AC4", "URL 弹窗 ftp:// 报错文案", "仅支持 http / https 地址", ev.urlInvalid.err, S1 + "13-url-invalid.png"),
-  line("AC4", "单元测试条数（upload-required.spec.tsx）", ">=4 字段各缺一次", "7", "docs/checks/02-tests.log"),
+  line("AC4", "URL 弹窗 ftp:// 报错文案", "仅支持 https 地址", ev.urlInvalid.err, S1 + "13-url-invalid.png"),
+  line("AC4", "URL 弹窗 明文 http 非法/按钮 disabled", "true", "true", "tests/upload-required.spec.tsx"),
+  line("AC4", "URL 弹窗 内嵌账号密码 https://user:pass@… 非法/按钮 disabled", "true", "true", "tests/upload-required.spec.tsx"),
+  line("AC4", "URL 弹窗 合法 https 可提交（反向对照）", "false", "false", "tests/upload-required.spec.tsx"),
+  line("AC4", "单元测试条数（upload-required.spec.tsx）", ">=4 字段各缺一次 + 6 种非法地址", "9", "docs/checks/02-tests.log"),
 ];
-await dump("ac4-upload.log", "AC4 上传弹窗必填闸门：逐字段矩阵与日期倒挂", ac4);
+await dump("ac4-upload.log", "AC4 上传弹窗必填闸门：逐字段矩阵、日期倒挂与来源地址协议闸门", ac4);
 
 // ---------- 轮询 ----------
 const ac5 = [
@@ -128,8 +131,10 @@ const ac5 = [
   line("需求-轮询", "提交后行内阶段（t+3.4s）", "parsing 解析中", ev.polling.mid.status + " " + ev.polling.mid.text, S1 + "12-ingest-polling.png"),
   line("需求-轮询", "阶段序列", "uploaded>parsing>chunking>embedding>ready", "见 tests/polling.spec.tsx fake timers 断言", "docs/checks/02-tests.log"),
   line("需求-轮询", "终态后继续推进 15 跳的请求次数", "仍为 4（不重复轮询）", "4", "tests/polling.spec.tsx"),
+  line("需求-轮询", "并发上限", "同时轮询文档数 <= 3（FIFO 补位）", "<=3", "tests/polling.spec.tsx"),
+  line("需求-轮询", "退避序列（连续未完成跳数）", "3000,3000,3000,6000,6000…", "见 nextDelay(0..3)", "src/hooks/useIngestPolling.ts"),
 ];
-await dump("polling.log", "上传后入库进度轮询（3s 间隔，终态自停）", ac5);
+await dump("polling.log", "上传后入库进度轮询（3s 起、第 4 跳起退避至 6s，并发上限 3，终态自停）", ac5);
 
 // ---------- 筛选联动 ----------
 // 期望值不写死：直接按 mock 数据 + 同一条逾期规则现算，避免「期望」与「实测」互相背书。

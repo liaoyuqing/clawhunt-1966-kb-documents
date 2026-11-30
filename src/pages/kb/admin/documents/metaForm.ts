@@ -54,15 +54,29 @@ export function validateMeta(meta: UploadMeta): MetaErrors {
   return errors;
 }
 
+/**
+ * 只接受 https 地址：需求写明「系统私有化部署在客户自有云账号、数据主权归客户」，
+ * 明文 http 或 ftp/file/data 等协议、以及 URL 里内嵌账号密码（https://user:pass@host/x）
+ * 都可能把内网数据发到不受控的外部端点，一律拒绝。
+ */
 export function isValidUrl(value: string): boolean {
-  if (value.trim() === "") return false;
+  const raw = value.trim();
+  if (raw === "") return false;
+  // URL 里出现 userinfo（协议后、首个 / 之前带 @）一律不接受
+  const afterScheme = raw.replace(/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//, "");
+  const authority = afterScheme.split(/[/?#]/)[0];
+  if (authority.includes("@")) return false;
   try {
-    const url = new URL(value.trim());
-    return url.protocol === "https:" || url.protocol === "http:";
+    const url = new URL(raw);
+    if (url.protocol !== "https:") return false;
+    if (url.username !== "" || url.password !== "") return false;
+    return url.hostname !== "";
   } catch {
     return false;
   }
 }
+
+export const URL_ERROR_TEXT = "仅支持 https 地址（明文 http 及其他协议不予接收）";
 
 export const MAX_FILE_BYTES = 20 * 1024 * 1024;
 
