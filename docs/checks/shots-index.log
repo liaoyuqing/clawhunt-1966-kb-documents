@@ -4,8 +4,8 @@
 03 | docs/screenshots/03-error.png | 列表报错态：502 文案 + 「重新加载」按钮
 04 | docs/screenshots/04-error-after-retry.png | 点「重新加载」后再发一次请求，仍是 502 报错态（桩仍故障）
 05 | docs/screenshots/05-ingest-failed.png | 行级入库失败：整表正常，仅「安全生产责任书（扫描件）」一行状态列为红色「入库失败」
-06 | docs/screenshots/06-overdue-red.png | 逾期复审标红：11-16/11-19/11-20 三行红字 + 浅红整行底，11-21 当天与 11-28 七天内为浅橙，12-30 正常
-07 | docs/screenshots/07-overdue-full-list.png | 同一页面的整表全景（8 列 + 三条逾期行置顶）
+06 | docs/screenshots/06-overdue-red.png | 逾期标红特写（裁切）：表头 + 三行逾期红字/浅红整行底，紧邻 11-21 当天与 11-28 七天内为浅橙对照
+07 | docs/screenshots/07-overdue-full-list.png | 同一页面的整表全景：8 列 + 三条逾期行置顶 + 12-30 正常行
 08 | docs/screenshots/08-upload-required.png | 上传弹窗初始：六项元数据与文件全空，提交按钮灰化不可点
 09 | docs/screenshots/09-upload-file-only.png | 只选了文件、六项元数据仍空：按钮依旧不可点（逐项闸门）
 10 | docs/screenshots/10-upload-date-invalid.png | 截止 2026-11-01 早于生效 2026-11-21：行内报错且按钮不可点

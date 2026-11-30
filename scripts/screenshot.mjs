@@ -37,6 +37,28 @@ async function shot(name, note) {
   return rel;
 }
 
+/** 按「表头 + 指定若干行」的真实包围盒裁切截图，用于近景特写（避免与整表全景重复）。 */
+async function shotRows(name, rowIds, note) {
+  const boxes = [];
+  const thead = await page.locator("thead").boundingBox();
+  if (thead) boxes.push(thead);
+  for (const id of rowIds) {
+    const box = await page.locator('tr[data-row-id="' + id + '"]').boundingBox();
+    if (box) boxes.push(box);
+  }
+  const pad = 14;
+  const x = Math.max(0, Math.min(...boxes.map((b) => b.x)) - pad);
+  const y = Math.max(0, Math.min(...boxes.map((b) => b.y)) - pad);
+  const right = Math.max(...boxes.map((b) => b.x + b.width)) + pad;
+  const bottom = Math.max(...boxes.map((b) => b.y + b.height)) + pad;
+  const file = path.join(OUT_DIR, name + ".png");
+  await page.screenshot({ path: file, clip: { x, y, width: right - x, height: bottom - y } });
+  const rel = "docs/screenshots/" + name + ".png";
+  evidence.shots.push({ name, file: rel, note });
+  console.log("SHOT " + name + " -> " + rel + " (clip " + Math.round(right - x) + "x" + Math.round(bottom - y) + ")");
+  return rel;
+}
+
 async function open(scenario) {
   await page.goto(BASE_URL + ROUTE + "?state=" + scenario, { waitUntil: "networkidle" });
   await page.waitForSelector('[data-testid="kb-documents-page"]', { timeout: 20000 });
@@ -144,8 +166,8 @@ await page.waitForTimeout(400);
 const ready = await readState();
 evidence.ready = ready;
 evidence.today = ready.today;
-await shot("06-overdue-red", "逾期复审标红：11-16/11-19/11-20 三行红字 + 浅红整行底，11-21 当天与 11-28 七天内为浅橙，12-30 正常");
-await shot("07-overdue-full-list", "同一页面的整表全景（8 列 + 三条逾期行置顶）");
+await shotRows("06-overdue-red", ["doc-110", "doc-105", "doc-101", "doc-102", "doc-103"], "逾期标红特写（裁切）：表头 + 三行逾期红字/浅红整行底，紧邻 11-21 当天与 11-28 七天内为浅橙对照");
+await shot("07-overdue-full-list", "同一页面的整表全景：8 列 + 三条逾期行置顶 + 12-30 正常行");
 
 // ---------- 6) 上传弹窗：必填闸门 ----------
 await page.click('[data-testid="open-upload"]');
