@@ -8,6 +8,14 @@ export const DEFAULT_POLL_INTERVAL_MS = 3000;
 
 export const TERMINAL_STATUSES: IngestStatus[] = ["ready", "failed"];
 
+/** 同时进行中的轮询上限：超出进 pending 队列，有 doc 到终态后按 FIFO 补位。 */
+export const MAX_CONCURRENT = 3;
+
+/** 退避：前 3 跳用基础间隔，第 4 跳起翻倍，避免对后端持续施压。 */
+export function nextDelay(completedTicks: number, baseMs: number): number {
+  return completedTicks < 3 ? baseMs : baseMs * 2;
+}
+
 export function isTerminal(status: IngestStatus): boolean {
   return TERMINAL_STATUSES.includes(status);
 }
@@ -36,8 +44,9 @@ export interface IngestPollingState {
 }
 
 /**
- * 行内入库进度轮询：一个 doc 一个 setInterval，到终态（ready / failed）自停，卸载时统一 clearInterval。
- * 用 setInterval 而不是递归 setTimeout，fake timers 可以直接 advanceTimersByTime 推进并数请求次数。
+ * 行内入库进度轮询：递归 setTimeout（而非 setInterval），因此每跳之后可以按已完成跳数
+ * 计算下一跳的延迟（前 3 跳基础间隔、之后翻倍退避）；同时最多 MAX_CONCURRENT 个 doc 在跑，
+ * 其余进 FIFO 队列，任一 doc 到终态（ready / failed）后自动补位；卸载时统一清理全部定时器。
  */
 export function useIngestPolling(options: IngestPollingOptions = {}): IngestPollingState {
   const intervalMs = options.intervalMs ?? DEFAULT_POLL_INTERVAL_MS;
@@ -49,65 +58,106 @@ export function useIngestPolling(options: IngestPollingOptions = {}): IngestPoll
   const [statuses, setStatuses] = useState<Record<string, IngestStatus>>({});
   const [polling, setPolling] = useState<string[]>([]);
   const [tickCount, setTickCount] = useState(0);
-  const timers = useRef<Map<string, ReturnType<typeof setInterval>>>(new Map());
+
+  const timers = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
   const ticks = useRef<Map<string, number>>(new Map());
   const statusRef = useRef<Record<string, IngestStatus>>({});
+  /** 正在跑（已排上定时器、占并发额度）的 doc，顺序即补位后的展示顺序。 */
+  const running = useRef<string[]>([]);
+  /** 等待并发额度的 doc，FIFO。 */
+  const pending = useRef<Array<{ docId: string; initial: IngestStatus }>>([]);
 
-  const stop = useCallback((docId: string) => {
-    const timer = timers.current.get(docId);
-    if (timer !== undefined) {
-      clearInterval(timer);
+  function removeTimer(docId: string) {
+    const handle = timers.current.get(docId);
+    if (handle !== undefined) {
+      clearTimeout(handle);
       timers.current.delete(docId);
     }
     ticks.current.delete(docId);
-    setPolling((list) => list.filter((id) => id !== docId));
-  }, []);
+    running.current = running.current.filter((id) => id !== docId);
+  }
 
-  const stopAll = useCallback(() => {
-    timers.current.forEach((timer) => clearInterval(timer));
-    timers.current.clear();
-    ticks.current.clear();
-    setPolling([]);
-  }, []);
+  function finish(docId: string) {
+    removeTimer(docId);
+    setPolling((list) => list.filter((id) => id !== docId));
+  }
+
+  function scheduleTick(docId: string, delay: number) {
+    const handle = setTimeout(() => {
+      const tick = (ticks.current.get(docId) ?? 0) + 1;
+      ticks.current.set(docId, tick);
+      const current = statusRef.current[docId] ?? "uploaded";
+      const status = planRef.current ? planRef.current(docId, tick, current) : nextIngestStatus(current);
+      statusRef.current[docId] = status;
+      setStatuses((prev) => ({ ...prev, [docId]: status }));
+      setTickCount((count) => count + 1);
+      onTickRef.current?.(docId, status, tick);
+      if (isTerminal(status)) {
+        finish(docId);
+        pump();
+        return;
+      }
+      scheduleTick(docId, nextDelay(tick, intervalMs));
+    }, delay);
+    timers.current.set(docId, handle);
+  }
+
+  function begin(docId: string) {
+    ticks.current.set(docId, 0);
+    running.current = running.current.includes(docId) ? running.current : [...running.current, docId];
+    setPolling((list) => (list.includes(docId) ? list : [...list, docId]));
+    scheduleTick(docId, intervalMs);
+  }
+
+  function pump() {
+    while (running.current.length < MAX_CONCURRENT && pending.current.length > 0) {
+      const next = pending.current.shift() as { docId: string; initial: IngestStatus };
+      begin(next.docId);
+    }
+  }
 
   const start = useCallback(
     (docId: string, initial: IngestStatus) => {
       statusRef.current[docId] = initial;
       setStatuses((prev) => ({ ...prev, [docId]: initial }));
       if (isTerminal(initial)) {
-        stop(docId);
+        finish(docId);
+        pump();
         return;
       }
       if (timers.current.has(docId)) return;
-      ticks.current.set(docId, 0);
-      const timer = setInterval(() => {
-        const tick = (ticks.current.get(docId) ?? 0) + 1;
-        ticks.current.set(docId, tick);
-        const current = statusRef.current[docId] ?? initial;
-        const status = planRef.current ? planRef.current(docId, tick, current) : nextIngestStatus(current);
-        statusRef.current[docId] = status;
-        setStatuses((prev) => ({ ...prev, [docId]: status }));
-        setTickCount((count) => count + 1);
-        onTickRef.current?.(docId, status, tick);
-        if (isTerminal(status)) {
-          const created = timers.current.get(docId);
-          if (created !== undefined) clearInterval(created);
-          timers.current.delete(docId);
-          ticks.current.delete(docId);
-          setPolling((list) => list.filter((id) => id !== docId));
-        }
-      }, intervalMs);
-      timers.current.set(docId, timer);
-      setPolling((list) => (list.includes(docId) ? list : [...list, docId]));
+      if (pending.current.some((entry) => entry.docId === docId)) return;
+      pending.current.push({ docId, initial });
+      pump();
     },
-    [intervalMs, stop],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
   );
+
+  const stop = useCallback((docId: string) => {
+    pending.current = pending.current.filter((entry) => entry.docId !== docId);
+    removeTimer(docId);
+    setPolling((list) => list.filter((id) => id !== docId));
+    pump();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const stopAll = useCallback(() => {
+    timers.current.forEach((handle) => clearTimeout(handle));
+    timers.current.clear();
+    ticks.current.clear();
+    running.current = [];
+    pending.current = [];
+    setPolling([]);
+  }, []);
 
   useEffect(() => {
     const map = timers.current;
     return () => {
-      map.forEach((timer) => clearInterval(timer));
+      map.forEach((handle) => clearTimeout(handle));
       map.clear();
+      running.current = [];
+      pending.current = [];
     };
   }, []);
 

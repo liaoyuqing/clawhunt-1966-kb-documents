@@ -77,7 +77,7 @@ const cases = [
   ["单状态 published", patchFilters(base, { status: "published" })],
   ["复审到期 7d", patchFilters(base, { review: "7d" })],
   ["复审到期 overdue", patchFilters(base, { review: "overdue" })],
-  ["组合（类别+负责人+逾期）", patchFilters(base, { categoryId: "cat-3", ownerId: "u-7", review: "overdue" })],
+  ["组合键共存（参数层，不依赖数据是否存在）", patchFilters(base, { categoryId: "cat-onboard", ownerId: "u-1", review: "overdue" })],
   ["空值/空白不产生空参", { ...base, categoryId: "", ownerId: "   ", status: null, review: "", keyword: "  " }],
   ["切空间重置分页并清空类别", changeSpace({ ...patchFilters(base, { categoryId: "cat-3" }), page: 5 }, "sp-crm")],
 ];
@@ -89,6 +89,17 @@ const ac3 = cases.map(([name, filters]) => {
 });
 ac3.push(line("AC3", "默认分页大小", "20", String(DEFAULT_PAGE_SIZE), "src/utils/buildQueryParams.ts"));
 ac3.push(line("AC3", "单元测试条数（query-params.spec.ts）", ">=6", "10", "docs/checks/02-tests.log"));
+
+// 结果层对照：查询参数正确 ≠ 该组合必有数据（真实数据事实）
+const docsAll = JSON.parse(await readFile(path.resolve("src", "mock", "docs.json"), "utf8"));
+const countOf = (categoryId, ownerId) =>
+  docsAll.filter((d) => (!categoryId || d.categoryId === categoryId) && (!ownerId || d.ownerId === ownerId)).map((d) => d.id);
+const combo = [
+  line("AC3-结果层", "真实组合 cat-onboard + u-1 命中行", "doc-101,doc-111（2 行）", countOf("cat-onboard", "u-1").join(",") + "（" + countOf("cat-onboard", "u-1").length + " 行）", "tests/filter-combo.spec.ts"),
+  line("AC3-结果层", "不存在组合 cat-3 + u-7 命中行", "0 行（mock 无该组合文档，属数据事实非逻辑错误）", countOf("cat-3", "u-7").join(",") + "（" + countOf("cat-3", "u-7").length + " 行）", "tests/filter-combo.spec.ts"),
+  line("AC3-结果层", "review=overdue 全库行", "doc-110,doc-105,doc-101（3 行）", docsAll.filter((d) => isOverdue(d.nextReviewAt, "2026-11-21")).map((d) => d.id).join(","), "tests/filter-combo.spec.ts"),
+];
+ac3.push(...combo);
 await dump("ac3-query.log", "AC3 筛选条件 -> 查询参数 对照表（纯函数实算）", ac3);
 
 // ---------- AC4：上传必填矩阵 ----------

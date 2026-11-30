@@ -1,5 +1,5 @@
 # 上传后入库进度轮询（3s 间隔，终态自停）
-# 生成时间：2026-11-30T04:10:35.682Z
+# 生成时间：2026-11-30T05:13:17.685Z
 # 字段：AC编号 | 状态项 | 期望值 | 实测值 | 证据文件
 需求-轮询 | 提交后行内阶段（t+0） | uploaded 已上传 | uploaded 已上传·轮询中 | docs/screenshots/12-ingest-polling.png
 需求-轮询 | 提交后行内阶段（t+3.4s） | parsing 解析中 | parsing 解析中·轮询中 | docs/screenshots/12-ingest-polling.png
