@@ -1,0 +1,40 @@
+{
+  "name": "clawhunt-1966-kb-documents",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Knowledge-base admin page (/kb/admin/documents): space tree, document table with 8 data columns, empty/loading/error/ingest-failed states, overdue review highlighting, filter-to-query builder, upload & URL import dialogs, ingest progress polling",
+  "scripts": {
+    "dev": "vite --port 5196 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --port 4196 --strictPort",
+    "serve": "node scripts/serve.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "shots": "node scripts/screenshot.mjs",
+    "evidence:logs": "node scripts/evidence-logs.mjs",
+    "verify": "npm run typecheck && npm run test:run && npm run build"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "tdesign-react": "1.19.0",
+    "tdesign-icons-react": "0.6.0"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "10.4.1",
+    "@testing-library/jest-dom": "6.9.1",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.13",
+    "@types/node": "22.18.12",
+    "@types/react": "18.3.32",
+    "@types/react-dom": "18.3.7",
+    "@vitejs/plugin-react": "5.2.0",
+    "jsdom": "26.1.0",
+    "playwright": "1.65.1",
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "vitest": "3.2.7"
+  }
+}

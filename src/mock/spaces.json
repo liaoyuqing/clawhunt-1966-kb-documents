@@ -1,0 +1,85 @@
+[
+  {
+    "id": "sp-sop",
+    "name": "SOP 标准作业",
+    "docCount": 18,
+    "categories": [
+      {
+        "id": "cat-onboard",
+        "name": "入职与培训",
+        "docCount": 6
+      },
+      {
+        "id": "cat-ops",
+        "name": "场地运营",
+        "docCount": 7
+      },
+      {
+        "id": "cat-safety",
+        "name": "安全与应急",
+        "docCount": 5
+      }
+    ]
+  },
+  {
+    "id": "sp-policy",
+    "name": "制度与合规",
+    "docCount": 11,
+    "categories": [
+      {
+        "id": "cat-hr",
+        "name": "人事制度",
+        "docCount": 5
+      },
+      {
+        "id": "cat-fin",
+        "name": "财务与报销",
+        "docCount": 4
+      },
+      {
+        "id": "cat-sec",
+        "name": "信息安全",
+        "docCount": 2
+      }
+    ]
+  },
+  {
+    "id": "sp-crm",
+    "name": "会员与商机",
+    "docCount": 9,
+    "categories": [
+      {
+        "id": "cat-lead",
+        "name": "线索跟进",
+        "docCount": 4
+      },
+      {
+        "id": "cat-visit",
+        "name": "到访接待",
+        "docCount": 3
+      },
+      {
+        "id": "cat-renew",
+        "name": "续费与升级",
+        "docCount": 2
+      }
+    ]
+  },
+  {
+    "id": "sp-product",
+    "name": "产品与服务目录",
+    "docCount": 6,
+    "categories": [
+      {
+        "id": "cat-space",
+        "name": "空间与工位",
+        "docCount": 3
+      },
+      {
+        "id": "cat-service",
+        "name": "增值服务",
+        "docCount": 3
+      }
+    ]
+  }
+]

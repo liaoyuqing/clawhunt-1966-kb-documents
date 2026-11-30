@@ -1,0 +1,16 @@
+# 截图清单（14 张，Playwright Chromium 真跑真截，1440x900 @2x）
+01 | docs/screenshots/01-empty.png | 列表空态：表格显示「暂无文档」，左侧空间树与筛选条完整
+02 | docs/screenshots/02-loading.png | 列表加载态：5 行骨架 + 表头，无空态文案
+03 | docs/screenshots/03-error.png | 列表报错态：502 文案 + 「重新加载」按钮
+04 | docs/screenshots/04-error-after-retry.png | 点「重新加载」后再发一次请求，仍是 502 报错态（桩仍故障）
+05 | docs/screenshots/05-ingest-failed.png | 行级入库失败：整表正常，仅「安全生产责任书（扫描件）」一行状态列为红色「入库失败」
+06 | docs/screenshots/06-overdue-red.png | 逾期复审标红：11-16/11-19/11-20 三行红字 + 浅红整行底，11-21 当天与 11-28 七天内为浅橙，12-30 正常
+07 | docs/screenshots/07-overdue-full-list.png | 同一页面的整表全景（8 列 + 三条逾期行置顶）
+08 | docs/screenshots/08-upload-required.png | 上传弹窗初始：六项元数据与文件全空，提交按钮灰化不可点
+09 | docs/screenshots/09-upload-file-only.png | 只选了文件、六项元数据仍空：按钮依旧不可点（逐项闸门）
+10 | docs/screenshots/10-upload-date-invalid.png | 截止 2026-11-01 早于生效 2026-11-21：行内报错且按钮不可点
+11 | docs/screenshots/11-upload-ready.png | 文件 + 六项元数据齐备且截止晚于生效：提交按钮可用
+12 | docs/screenshots/12-ingest-polling.png | 新上传行行内轮询：uploaded -> parsing 的阶段推进（3s 一跳）
+13 | docs/screenshots/13-url-invalid.png | URL 导入：ftp:// 协议被判非法，按钮不可点
+14 | docs/screenshots/14-filter-query.png | 组合筛选（负责人 + 已逾期）：查询串与表格结果同步，只剩逾期行
+# 控制台错误数：0

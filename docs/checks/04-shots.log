@@ -1,0 +1,16 @@
+SHOT 01-empty -> docs/screenshots/01-empty.png
+SHOT 02-loading -> docs/screenshots/02-loading.png
+SHOT 03-error -> docs/screenshots/03-error.png
+SHOT 04-error-after-retry -> docs/screenshots/04-error-after-retry.png
+SHOT 05-ingest-failed -> docs/screenshots/05-ingest-failed.png
+SHOT 06-overdue-red -> docs/screenshots/06-overdue-red.png
+SHOT 07-overdue-full-list -> docs/screenshots/07-overdue-full-list.png
+SHOT 08-upload-required -> docs/screenshots/08-upload-required.png
+SHOT 09-upload-file-only -> docs/screenshots/09-upload-file-only.png
+SHOT 10-upload-date-invalid -> docs/screenshots/10-upload-date-invalid.png
+SHOT 11-upload-ready -> docs/screenshots/11-upload-ready.png
+SHOT 12-ingest-polling -> docs/screenshots/12-ingest-polling.png
+SHOT 13-url-invalid -> docs/screenshots/13-url-invalid.png
+SHOT 14-filter-query -> docs/screenshots/14-filter-query.png
+TOTAL SHOTS 14
+CONSOLE ERRORS 0

@@ -1,0 +1,17 @@
+# AC2 逾期复审标红：颜色值硬断言 + 反例不红
+# 生成时间：2026-11-30T03:19:49.808Z
+# 字段：AC编号 | 状态项 | 期望值 | 实测值 | 证据文件
+AC2 | 基准日 today | 2026-11-21 | 2026-11-21 | docs/screenshots/06-overdue-red.png
+AC2 | 逾期行 2026-11-20 单元格色 | rgb(227, 77, 89) | rgb(227, 77, 89) | docs/screenshots/06-overdue-red.png
+AC2 | 逾期行 2026-11-20 整行底色 | rgb(253, 236, 236) | rgb(253, 236, 236) | docs/screenshots/06-overdue-red.png
+AC2 | 逾期行机器可读标记 | data-overdue=true | true | docs/screenshots/06-overdue-red.png
+AC2 | 反例 当天到期 2026-11-21 是否逾期 | false（当天不算逾期） | false | docs/screenshots/06-overdue-red.png
+AC2 | 反例 当天到期色值 | rgb(227, 115, 24)（即将到期，非红） | rgb(227, 115, 24) | docs/screenshots/06-overdue-red.png
+AC2 | 反例 当天到期整行底色 | rgb(255, 249, 242)（非红底） | rgb(255, 249, 242) | docs/screenshots/06-overdue-red.png
+AC2 | 7 天内 2026-11-28 色值 | rgb(227, 115, 24) | rgb(227, 115, 24) | docs/screenshots/06-overdue-red.png
+AC2 | 反例 正常 2026-12-30 色值 | rgb(100, 116, 139)（非红） | rgb(100, 116, 139) | docs/screenshots/06-overdue-red.png
+AC2 | 反例 正常行 data-overdue | false | false | docs/screenshots/06-overdue-red.png
+AC2 | 全表逾期行 id 集合（默认排序置顶） | doc-110,doc-105,doc-101 | doc-110,doc-105,doc-101 | docs/screenshots/06-overdue-red.png
+AC2 | 纯函数 isOverdue(2026-11-20) | true | true | src/utils/date.ts
+AC2 | 纯函数 isOverdue(2026-11-21 当天) | false | false | src/utils/date.ts
+AC2 | 纯函数 reviewBadge(2026-12-30) | normal | normal | src/utils/date.ts
