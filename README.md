@@ -11,14 +11,14 @@ React 18 + TypeScript + TDesign React；后端接口全部走 mock 桩（`src/se
 - 无数据库、无外部服务、无第三方境外 SDK；不读取任何环境变量里的密钥
 - 依赖：react 18.3.1 / react-dom 18.3.1 / tdesign-react 1.19.0；开发依赖：vite 7.3.8、vitest 3.2.7、typescript 5.9.3、@testing-library/react 16.3.3、playwright 1.65.1
 
-安装（首次截图还需要浏览器内核）：
+安装（**首次运行必须先装 Chromium 浏览器内核**：`npm ci` 只装 JS 包，不会下载浏览器，缺了它 `npm run checks` 会在 screenshot 阶段报错）：
 
 ```bash
-npm install
-npx playwright install chromium
+npm ci
+npx playwright install chromium              # 首次运行；Linux CI 用 npx playwright install --with-deps chromium
 ```
 
-预期输出：`added N packages in ...`，无 ERESOLVE 报错。
+预期输出：`added N packages in ...` 与 Chromium 下载完成的提示，无 ERESOLVE 报错。
 
 ## 二、运行
 
@@ -30,6 +30,8 @@ npx playwright install chromium
 npm run build          # 产物在 dist/，预期 "✓ built in ..."
 npm run serve          # 另开一个终端：把 dist/ 静态托管到 5196（脚本 scripts/serve.mjs）
 ```
+
+**关于浏览器依赖**：`npm run checks` 的最后一步是 `scripts/screenshot.mjs`（Playwright 截图），**需要 Chromium 浏览器内核**，未执行 `npx playwright install chromium` 时会在 screenshot 阶段失败；其余步骤（`typecheck` / `test:run` / `build`）都是纯 Node，不依赖浏览器。
 
 页面支持两个演示开关（只影响 mock 场景，不改变业务逻辑）：
 
