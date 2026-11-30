@@ -6,7 +6,8 @@ React 18 + TypeScript + TDesign React；后端接口全部走 mock 桩（`src/se
 
 ## 一、依赖与环境
 
-- Node.js 20+（实测 v26.13.1）、npm 11（实测 11.20.0）
+- Node.js `>=20.19`（`package.json` 的 `engines` 已声明；建议 20.x / 22.x LTS）——全套检查在 **v22.23.5 LTS** 实测通过，另在 v26.13.1（Current，非 LTS）亦通过
+- npm 10 及以上（实测 10.9.9 / 11.20.0）
 - 无数据库、无外部服务、无第三方境外 SDK；不读取任何环境变量里的密钥
 - 依赖：react 18.3.1 / react-dom 18.3.1 / tdesign-react 1.19.0；开发依赖：vite 7.3.8、vitest 3.2.7、typescript 5.9.3、@testing-library/react 16.3.3、playwright 1.65.1
 
@@ -73,7 +74,7 @@ src/pages/kb/admin/documents/
   MetaFields.tsx       两个弹窗共用的字段区
   metaForm.ts          字段定义、必填校验、payload 映射（纯函数，可单测）
   pageModel.ts         演示基准日、场景数据、提交后的乐观行
-src/hooks/useIngestPolling.ts   入库轮询：一文档一 interval，终态自停，卸载清理
+src/hooks/useIngestPolling.ts   入库轮询：递归 setTimeout + 按跳退避(3000→6000) + 并发上限 3/FIFO 补位 + 终态自停 + 卸载清理
 src/utils/buildQueryParams.ts   筛选 -> 查询参数（纯函数）
 src/utils/date.ts               逾期 / 即将到期 / 评审徽标（纯函数）
 src/services/mockService.ts     接口桩：按查询参数过滤 + 排序，记录请求 URL

@@ -3,6 +3,9 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
   "description": "Knowledge-base admin page (/kb/admin/documents): space tree, document table with 8 data columns, empty/loading/error/ingest-failed states, overdue review highlighting, filter-to-query builder, upload & URL import dialogs, ingest progress polling",
   "scripts": {
     "dev": "vite --port 5196 --strictPort",
