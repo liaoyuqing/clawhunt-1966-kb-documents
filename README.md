@@ -41,7 +41,7 @@ npm run serve          # 另开一个终端：把 dist/ 静态托管到 5196（�
 
 ```bash
 npm run typecheck      # tsc --noEmit，预期无输出、EXIT=0
-npm run test:run       # vitest run，预期 Test Files 6 passed / Tests 38 passed
+npm run test:run       # vitest run，预期 Test Files 7 passed / Tests 46 passed
 npm run build          # vite build，预期 "✓ built in ..."、EXIT=0
 ```
 
@@ -78,7 +78,7 @@ src/utils/buildQueryParams.ts   筛选 -> 查询参数（纯函数）
 src/utils/date.ts               逾期 / 即将到期 / 评审徽标（纯函数）
 src/services/mockService.ts     接口桩：按查询参数过滤 + 排序，记录请求 URL
 src/mock/{spaces,docs,owners}.json  全部虚构数据
-tests/                         6 个 spec，38 条用例
+tests/                         7 个 spec，46 条用例
 docs/screenshots/              14 张 PNG
 docs/checks/                   机器可读日志（固定字段：AC｜状态项｜期望值｜实测值｜证据文件）
 scripts/                       serve / screenshot / evidence-logs
