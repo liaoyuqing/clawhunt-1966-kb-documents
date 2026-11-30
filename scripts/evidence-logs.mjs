@@ -97,7 +97,11 @@ const countOf = (categoryId, ownerId) =>
 const combo = [
   line("AC3-结果层", "真实组合 cat-onboard + u-1 命中行", "doc-101,doc-111（2 行）", countOf("cat-onboard", "u-1").join(",") + "（" + countOf("cat-onboard", "u-1").length + " 行）", "tests/filter-combo.spec.ts"),
   line("AC3-结果层", "不存在组合 cat-3 + u-7 命中行", "0 行（mock 无该组合文档，属数据事实非逻辑错误）", countOf("cat-3", "u-7").join(",") + "（" + countOf("cat-3", "u-7").length + " 行）", "tests/filter-combo.spec.ts"),
-  line("AC3-结果层", "review=overdue 全库行", "doc-110,doc-105,doc-101（3 行）", docsAll.filter((d) => isOverdue(d.nextReviewAt, "2026-11-21")).map((d) => d.id).join(","), "tests/filter-combo.spec.ts"),
+  line("AC3-结果层", "review=overdue 全库行（按复审日期升序）", "doc-110,doc-105,doc-101（3 行）", docsAll
+    .filter((d) => isOverdue(d.nextReviewAt, "2026-11-21"))
+    .sort((a, b) => (a.nextReviewAt < b.nextReviewAt ? -1 : a.nextReviewAt > b.nextReviewAt ? 1 : a.id.localeCompare(b.id)))
+    .map((d) => d.id)
+    .join(",") + "（3 行）", "tests/filter-combo.spec.ts"),
 ];
 ac3.push(...combo);
 await dump("ac3-query.log", "AC3 筛选条件 -> 查询参数 对照表（纯函数实算）", ac3);

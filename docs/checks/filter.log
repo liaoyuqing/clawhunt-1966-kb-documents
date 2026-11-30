@@ -1,5 +1,5 @@
 # 筛选条件与查询串联动（界面实测）
-# 生成时间：2026-11-30T05:13:17.687Z
+# 生成时间：2026-11-30T05:25:49.067Z
 # 字段：AC编号 | 状态项 | 期望值 | 实测值 | 证据文件
 需求-筛选 | 组合筛选后查询串 | 含 status=published&review=overdue | /api/v1/kb/documents?space_id=sp-sop&status=published&review=overdue&page=1&page_size=20 | docs/screenshots/14-filter-query.png
 需求-筛选 | 筛选后结果条数 | 3 条（已发布 且 已逾期） | 共 3 条 · 第 1 页 / 共 1 页 | docs/screenshots/14-filter-query.png

@@ -1,5 +1,5 @@
 # AC4 上传弹窗必填闸门：逐字段矩阵与日期倒挂
-# 生成时间：2026-11-30T05:13:17.684Z
+# 生成时间：2026-11-30T05:25:49.064Z
 # 字段：AC编号 | 状态项 | 期望值 | 实测值 | 证据文件
 AC4 | 初始全空/提交按钮 disabled | true | true | docs/screenshots/08-upload-required.png
 AC4 | 初始全空/data-enabled | false | false | docs/screenshots/08-upload-required.png
