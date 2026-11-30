@@ -46,11 +46,13 @@ npm run test:run       # vitest run，预期 Test Files 7 passed / Tests 48 pass
 npm run build          # vite build，预期 "✓ built in ..."、EXIT=0
 ```
 
-一条命令跑完全部检查（tsc → vitest → vite build → 起本地静态服务截图 → 生成日志，服务在脚本内自起自杀，端口 5296，无需另开终端）：
+一条命令跑完全部检查（跨平台，Node 实现；tsc → vitest → vite build → 起本地静态服务截图 → 生成日志，服务在脚本内自起自杀）：
 
 ```bash
-cmd /c scripts\run-checks.cmd
+npm run checks         # scripts/run-checks.mjs：Windows / Linux / macOS 通用
 ```
+
+Windows 上也可用 `cmd /c scripts\run-checks.cmd` 等价复跑（该 .cmd 仅 Windows 可用）。
 
 也可分步执行截图与机器可读日志（需先 `npm run build` 且 `npm run serve` 已在跑；`npm run serve` 默认端口 5196，可用 `PORT` 覆盖）：
 
@@ -82,7 +84,7 @@ src/mock/{spaces,docs,owners}.json  全部虚构数据
 tests/                         7 个 spec，48 条用例
 docs/screenshots/              14 张 PNG
 docs/checks/                   机器可读日志（固定字段：AC｜状态项｜期望值｜实测值｜证据文件）
-scripts/                       serve / screenshot / evidence-logs
+scripts/                       serve / screenshot / evidence-logs / run-checks.mjs（跨平台一键复跑）
 ```
 
 ## 五、与后端的对接点（依赖 S2-WB 工作台框架）

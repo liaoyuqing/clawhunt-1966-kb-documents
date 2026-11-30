@@ -1,0 +1,472 @@
+{
+  "route": "/",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "deviceScaleFactor": 2,
+  "today": "2026-11-21",
+  "shots": [
+    {
+      "name": "01-empty",
+      "file": "docs/screenshots/01-empty.png",
+      "note": "列表空态：表格显示「暂无文档」，左侧空间树与筛选条完整"
+    },
+    {
+      "name": "02-loading",
+      "file": "docs/screenshots/02-loading.png",
+      "note": "列表加载态：5 行骨架 + 表头，无空态文案"
+    },
+    {
+      "name": "03-error",
+      "file": "docs/screenshots/03-error.png",
+      "note": "列表报错态：502 文案 + 「重新加载」按钮"
+    },
+    {
+      "name": "04-error-after-retry",
+      "file": "docs/screenshots/04-error-after-retry.png",
+      "note": "点「重新加载」后再发一次请求，仍是 502 报错态（桩仍故障）"
+    },
+    {
+      "name": "05-ingest-failed",
+      "file": "docs/screenshots/05-ingest-failed.png",
+      "note": "行级入库失败：整表正常，仅「安全生产责任书（扫描件）」一行状态列为红色「入库失败」"
+    },
+    {
+      "name": "06-overdue-red",
+      "file": "docs/screenshots/06-overdue-red.png",
+      "note": "逾期标红特写（裁切）：表头 + 三行逾期红字/浅红整行底，紧邻 11-21 当天与 11-28 七天内为浅橙对照"
+    },
+    {
+      "name": "07-overdue-full-list",
+      "file": "docs/screenshots/07-overdue-full-list.png",
+      "note": "同一页面的整表全景：8 列 + 三条逾期行置顶 + 12-30 正常行"
+    },
+    {
+      "name": "08-upload-required",
+      "file": "docs/screenshots/08-upload-required.png",
+      "note": "上传弹窗初始：六项元数据与文件全空，提交按钮灰化不可点"
+    },
+    {
+      "name": "09-upload-file-only",
+      "file": "docs/screenshots/09-upload-file-only.png",
+      "note": "只选了文件、六项元数据仍空：按钮依旧不可点（逐项闸门）"
+    },
+    {
+      "name": "10-upload-date-invalid",
+      "file": "docs/screenshots/10-upload-date-invalid.png",
+      "note": "截止 2026-11-01 早于生效 2026-11-21：行内报错且按钮不可点"
+    },
+    {
+      "name": "11-upload-ready",
+      "file": "docs/screenshots/11-upload-ready.png",
+      "note": "文件 + 六项元数据齐备且截止晚于生效：提交按钮可用"
+    },
+    {
+      "name": "12-ingest-polling",
+      "file": "docs/screenshots/12-ingest-polling.png",
+      "note": "新上传行行内轮询：uploaded -> parsing 的阶段推进（3s 一跳）"
+    },
+    {
+      "name": "13-url-invalid",
+      "file": "docs/screenshots/13-url-invalid.png",
+      "note": "URL 导入：ftp:// 协议被判非法，按钮不可点"
+    },
+    {
+      "name": "14-filter-query",
+      "file": "docs/screenshots/14-filter-query.png",
+      "note": "组合筛选（负责人 + 已逾期）：查询串与表格结果同步，只剩逾期行"
+    }
+  ],
+  "consoleErrors": [],
+  "empty": {
+    "today": "2026-11-21",
+    "scenario": "empty",
+    "listState": "empty",
+    "headerCells": [
+      "标题",
+      "类别",
+      "负责人",
+      "可见范围",
+      "状态",
+      "当前版本",
+      "下次复审日期",
+      "最近入库状态"
+    ],
+    "rowCount": 0,
+    "spaceNodes": 4,
+    "categoryNodes": 11,
+    "skeletonRows": 0,
+    "skeletonDeclared": null,
+    "emptyText": "暂无文档当前空间还没有文档，可以上传文件或从 URL 导入。",
+    "errorText": null,
+    "retryText": null,
+    "requestCount": "请求 1 次",
+    "queryString": "/api/v1/kb/documents?space_id=sp-sop&page=1&page_size=20",
+    "resultCount": "共 0 条 · 第 1 页 / 共 1 页",
+    "ingestFailed": null,
+    "readyRowCount": 0,
+    "overdueRows": [],
+    "reviews": {
+      "overdue": null,
+      "sameDay": null,
+      "soon": null,
+      "normal": null
+    },
+    "rows": {
+      "overdue": null,
+      "sameDay": null,
+      "normal": null
+    },
+    "px": 0
+  },
+  "loading": {
+    "today": "2026-11-21",
+    "scenario": "loading",
+    "listState": "loading",
+    "headerCells": [
+      "标题",
+      "类别",
+      "负责人",
+      "可见范围",
+      "状态",
+      "当前版本",
+      "下次复审日期",
+      "最近入库状态"
+    ],
+    "rowCount": 0,
+    "spaceNodes": 4,
+    "categoryNodes": 11,
+    "skeletonRows": 5,
+    "skeletonDeclared": "5",
+    "emptyText": null,
+    "errorText": null,
+    "retryText": null,
+    "requestCount": "请求 0 次",
+    "queryString": "/api/v1/kb/documents?space_id=sp-sop&page=1&page_size=20",
+    "resultCount": "共 0 条 · 第 1 页 / 共 1 页",
+    "ingestFailed": null,
+    "readyRowCount": 0,
+    "overdueRows": [],
+    "reviews": {
+      "overdue": null,
+      "sameDay": null,
+      "soon": null,
+      "normal": null
+    },
+    "rows": {
+      "overdue": null,
+      "sameDay": null,
+      "normal": null
+    },
+    "px": 0
+  },
+  "error": {
+    "before": {
+      "today": "2026-11-21",
+      "scenario": "error",
+      "listState": "error",
+      "headerCells": [
+        "标题",
+        "类别",
+        "负责人",
+        "可见范围",
+        "状态",
+        "当前版本",
+        "下次复审日期",
+        "最近入库状态"
+      ],
+      "rowCount": 0,
+      "spaceNodes": 4,
+      "categoryNodes": 11,
+      "skeletonRows": 0,
+      "skeletonDeclared": null,
+      "emptyText": null,
+      "errorText": "502 Bad Gateway：文档服务暂时不可用（mock）",
+      "retryText": "重新加载",
+      "requestCount": "请求 1 次",
+      "queryString": "/api/v1/kb/documents?space_id=sp-sop&page=1&page_size=20",
+      "resultCount": "共 0 条 · 第 1 页 / 共 1 页",
+      "ingestFailed": null,
+      "readyRowCount": 0,
+      "overdueRows": [],
+      "reviews": {
+        "overdue": null,
+        "sameDay": null,
+        "soon": null,
+        "normal": null
+      },
+      "rows": {
+        "overdue": null,
+        "sameDay": null,
+        "normal": null
+      },
+      "px": 0
+    },
+    "after": {
+      "today": "2026-11-21",
+      "scenario": "error",
+      "listState": "error",
+      "headerCells": [
+        "标题",
+        "类别",
+        "负责人",
+        "可见范围",
+        "状态",
+        "当前版本",
+        "下次复审日期",
+        "最近入库状态"
+      ],
+      "rowCount": 0,
+      "spaceNodes": 4,
+      "categoryNodes": 11,
+      "skeletonRows": 0,
+      "skeletonDeclared": null,
+      "emptyText": null,
+      "errorText": "502 Bad Gateway：文档服务暂时不可用（mock）",
+      "retryText": "重新加载",
+      "requestCount": "请求 2 次",
+      "queryString": "/api/v1/kb/documents?space_id=sp-sop&page=1&page_size=20",
+      "resultCount": "共 0 条 · 第 1 页 / 共 1 页",
+      "ingestFailed": null,
+      "readyRowCount": 0,
+      "overdueRows": [],
+      "reviews": {
+        "overdue": null,
+        "sameDay": null,
+        "soon": null,
+        "normal": null
+      },
+      "rows": {
+        "overdue": null,
+        "sameDay": null,
+        "normal": null
+      },
+      "px": 0
+    }
+  },
+  "ingestFailed": {
+    "today": "2026-11-21",
+    "scenario": "ingest-failed",
+    "listState": "ready",
+    "headerCells": [
+      "标题",
+      "类别",
+      "负责人",
+      "可见范围",
+      "状态",
+      "当前版本",
+      "下次复审日期",
+      "最近入库状态"
+    ],
+    "rowCount": 13,
+    "spaceNodes": 4,
+    "categoryNodes": 11,
+    "skeletonRows": 0,
+    "skeletonDeclared": null,
+    "emptyText": null,
+    "errorText": null,
+    "retryText": null,
+    "requestCount": "请求 1 次",
+    "queryString": "/api/v1/kb/documents?space_id=sp-sop&page=1&page_size=20",
+    "resultCount": "共 13 条 · 第 1 页 / 共 1 页",
+    "ingestFailed": {
+      "status": "failed",
+      "text": "入库失败",
+      "color": "rgb(213, 73, 65)"
+    },
+    "readyRowCount": 12,
+    "overdueRows": [
+      "doc-110",
+      "doc-105",
+      "doc-101"
+    ],
+    "reviews": {
+      "overdue": {
+        "text": "2026-11-20",
+        "color": "rgb(227, 77, 89)"
+      },
+      "sameDay": {
+        "text": "2026-11-21",
+        "color": "rgb(227, 115, 24)"
+      },
+      "soon": {
+        "text": "2026-11-28",
+        "color": "rgb(227, 115, 24)"
+      },
+      "normal": {
+        "text": "2026-12-30",
+        "color": "rgb(100, 116, 139)"
+      }
+    },
+    "rows": {
+      "overdue": {
+        "overdue": "true",
+        "badge": "overdue",
+        "firstCellBg": "rgb(253, 236, 236)"
+      },
+      "sameDay": {
+        "overdue": "false",
+        "badge": "soon",
+        "firstCellBg": "rgb(255, 249, 242)"
+      },
+      "normal": {
+        "overdue": "false",
+        "badge": "normal",
+        "firstCellBg": "rgb(255, 255, 255)"
+      }
+    },
+    "px": 0
+  },
+  "ready": {
+    "today": "2026-11-21",
+    "scenario": "ready",
+    "listState": "ready",
+    "headerCells": [
+      "标题",
+      "类别",
+      "负责人",
+      "可见范围",
+      "状态",
+      "当前版本",
+      "下次复审日期",
+      "最近入库状态"
+    ],
+    "rowCount": 12,
+    "spaceNodes": 4,
+    "categoryNodes": 11,
+    "skeletonRows": 0,
+    "skeletonDeclared": null,
+    "emptyText": null,
+    "errorText": null,
+    "retryText": null,
+    "requestCount": "请求 1 次",
+    "queryString": "/api/v1/kb/documents?space_id=sp-sop&page=1&page_size=20",
+    "resultCount": "共 12 条 · 第 1 页 / 共 1 页",
+    "ingestFailed": null,
+    "readyRowCount": 12,
+    "overdueRows": [
+      "doc-110",
+      "doc-105",
+      "doc-101"
+    ],
+    "reviews": {
+      "overdue": {
+        "text": "2026-11-20",
+        "color": "rgb(227, 77, 89)"
+      },
+      "sameDay": {
+        "text": "2026-11-21",
+        "color": "rgb(227, 115, 24)"
+      },
+      "soon": {
+        "text": "2026-11-28",
+        "color": "rgb(227, 115, 24)"
+      },
+      "normal": {
+        "text": "2026-12-30",
+        "color": "rgb(100, 116, 139)"
+      }
+    },
+    "rows": {
+      "overdue": {
+        "overdue": "true",
+        "badge": "overdue",
+        "firstCellBg": "rgb(253, 236, 236)"
+      },
+      "sameDay": {
+        "overdue": "false",
+        "badge": "soon",
+        "firstCellBg": "rgb(255, 249, 242)"
+      },
+      "normal": {
+        "overdue": "false",
+        "badge": "normal",
+        "firstCellBg": "rgb(255, 255, 255)"
+      }
+    },
+    "px": 0
+  },
+  "uploadEmpty": {
+    "disabled": true,
+    "enabled": "false"
+  },
+  "uploadFileOnly": {
+    "disabled": true,
+    "dropFile": "场地巡检记录.pdf"
+  },
+  "uploadDateInvalid": {
+    "disabled": true,
+    "dateError": "截止日期不能早于生效日期"
+  },
+  "uploadReady": {
+    "disabled": false,
+    "enabled": "true"
+  },
+  "polling": {
+    "start": {
+      "status": "uploaded",
+      "text": "已上传·轮询中"
+    },
+    "mid": {
+      "status": "parsing",
+      "text": "解析中·轮询中"
+    }
+  },
+  "urlInvalid": {
+    "disabled": true,
+    "err": "仅支持 https 地址（明文 http 及其他协议不予接收）"
+  },
+  "filtered": {
+    "today": "2026-11-21",
+    "scenario": "ready",
+    "listState": "ready",
+    "headerCells": [
+      "标题",
+      "类别",
+      "负责人",
+      "可见范围",
+      "状态",
+      "当前版本",
+      "下次复审日期",
+      "最近入库状态"
+    ],
+    "rowCount": 3,
+    "spaceNodes": 4,
+    "categoryNodes": 11,
+    "skeletonRows": 0,
+    "skeletonDeclared": null,
+    "emptyText": null,
+    "errorText": null,
+    "retryText": null,
+    "requestCount": "请求 3 次",
+    "queryString": "/api/v1/kb/documents?space_id=sp-sop&status=published&review=overdue&page=1&page_size=20",
+    "resultCount": "共 3 条 · 第 1 页 / 共 1 页",
+    "ingestFailed": null,
+    "readyRowCount": 3,
+    "overdueRows": [
+      "doc-110",
+      "doc-105",
+      "doc-101"
+    ],
+    "reviews": {
+      "overdue": {
+        "text": "2026-11-20",
+        "color": "rgb(227, 77, 89)"
+      },
+      "sameDay": null,
+      "soon": null,
+      "normal": null
+    },
+    "rows": {
+      "overdue": {
+        "overdue": "true",
+        "badge": "overdue",
+        "firstCellBg": "rgb(253, 236, 236)"
+      },
+      "sameDay": null,
+      "normal": null
+    },
+    "px": 0
+  }
+}

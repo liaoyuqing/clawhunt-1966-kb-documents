@@ -1,10 +1,11 @@
-# run-checks summary (cmd /c scripts\run-checks.cmd) 
-# self-contained: starts its own static server on port 5296, kills it at the end 
-tsc --noEmit EXIT=0 
-vitest run EXIT=0 
-vite build EXIT=0 
-screenshot EXIT=0 
-evidence-logs EXIT=0 
+# run-checks summary (npm run checks -> node scripts/run-checks.mjs)
+# self-contained: starts its own static server, kills it at the end (Node only, cross-platform)
+tsc --noEmit EXIT=0
+vitest run EXIT=0
+vite build EXIT=0
+# static server on port 5296 (pid 28528)
+screenshot EXIT=0
+evidence-logs EXIT=0
  Test Files  7 passed (7)
       Tests  48 passed (48)
 TOTAL SHOTS 14
@@ -16,3 +17,4 @@ WROTE docs/checks/ac4-upload.log (14 行)
 WROTE docs/checks/polling.log (6 行)
 WROTE docs/checks/filter.log (5 行)
 WROTE docs/checks/shots-index.log (14 张)
+done TC=0 VT=0 BD=0 SH=0 EV=0
