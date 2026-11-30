@@ -45,7 +45,13 @@ npm run test:run       # vitest run，预期 Test Files 6 passed / Tests 38 pass
 npm run build          # vite build，预期 "✓ built in ..."、EXIT=0
 ```
 
-截图与机器可读日志（需要先 `npm run build` 且 `npm run serve` 已在跑）：
+一条命令跑完全部检查（tsc → vitest → vite build → 起本地静态服务截图 → 生成日志，服务在脚本内自起自杀，端口 5296，无需另开终端）：
+
+```bash
+cmd /c scripts\run-checks.cmd
+```
+
+也可分步执行截图与机器可读日志（需先 `npm run build` 且 `npm run serve` 已在跑；`npm run serve` 默认端口 5196，可用 `PORT` 覆盖）：
 
 ```bash
 npm run shots          # Playwright 真跑真截 14 张到 docs/screenshots/，同时写 shots/dom-evidence.json
