@@ -14,6 +14,7 @@ import {
 } from "../../../../theme";
 import { reviewBadge } from "../../../../utils/date";
 import { IngestProgress } from "./IngestProgress";
+import { ActionButton } from "./controls";
 
 export interface DocTableProps {
   docs: KbDoc[];
@@ -26,6 +27,13 @@ export interface DocTableProps {
 }
 
 const SKELETON_ROWS = 5;
+
+/**
+ * 骨架态/报错态只有表头，没有数据行。TDesign 的 Table 在没有 data 时会自己插一行「暂无数据」，
+ * 那一行在骨架/报错态是错的（会同时出现「暂无数据」和「加载失败」两个互相矛盾的提示），
+ * 所以这两种状态显式把空态内容换成空节点。
+ */
+const emptyNone = <span className="kb-table-empty-none" aria-hidden="true" />;
 
 const STATUS_TONE: Record<string, "default" | "success" | "warning"> = {
   draft: "warning",
@@ -153,22 +161,13 @@ export function DocTable(props: DocTableProps) {
 
   /** 骨架态/报错态只需要表头：把带 cell 渲染器的列降成纯文本列，避免无数据时仍执行行渲染。 */
   const headerOnlyColumns = columns.map((col) => ({ colKey: col.colKey, title: col.title, width: col.width })) as PrimaryTableCol<KbDoc>[];
-  const headerTitles = columns.map((col) => String(col.title));
 
   if (listState === "loading") {
     // 骨架用原生 table 画，表头与真实表格逐列对齐：这样加载态在画面上不是「空表 + 暂无数据」，
     // 而是一个结构完整、内容待填充的表格，和空态一眼可分。
     return (
       <div className="kb-table-wrap" data-testid="doc-table" data-state="loading">
-        <table className="kb-skeleton-table" aria-label="文档列表加载中">
-          <thead>
-            <tr>
-              {headerTitles.map((title) => (
-                <th key={title}>{title}</th>
-              ))}
-            </tr>
-          </thead>
-        </table>
+        <Table rowKey="id" data={[]} columns={headerOnlyColumns} showHeader empty={emptyNone} aria-label="文档列表加载中" />
         <div className="kb-skeleton" data-testid="table-skeleton" data-rows={SKELETON_ROWS}>
           {Array.from({ length: SKELETON_ROWS }).map((_, index) => (
             <div
@@ -191,15 +190,15 @@ export function DocTable(props: DocTableProps) {
   if (listState === "error") {
     return (
       <div className="kb-table-wrap" data-testid="doc-table" data-state="error">
-        <Table rowKey="id" data={[]} columns={headerOnlyColumns} showHeader />
+        <Table rowKey="id" data={[]} columns={headerOnlyColumns} showHeader empty={emptyNone} />
         <div className="kb-error" data-testid="list-error" role="alert">
           <div className="kb-error-title">列表加载失败</div>
           <div className="kb-error-desc" data-testid="error-message">
             502 Bad Gateway：文档服务暂时不可用（mock）
           </div>
-          <button type="button" className="kb-error-retry" data-testid="retry-button" onClick={onReload}>
+          <ActionButton className="kb-error-retry" data-testid="retry-button" theme="primary" variant="outline" onClick={onReload}>
             重新加载
-          </button>
+          </ActionButton>
         </div>
       </div>
     );

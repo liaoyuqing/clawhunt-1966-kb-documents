@@ -1,29 +1,36 @@
 
- RUN  v3.2.7 C:/tmp/v1966v5c
+ RUN  v3.2.7 C:/tmp/clawhunt-1966-kb-documents
 
- ✓ tests/query-params.spec.ts (10 tests) 19ms
- ✓ tests/filter-combo.spec.ts (5 tests) 9ms
- ✓ tests/states.spec.tsx (5 tests) 929ms
- ✓ tests/overdue-red.spec.tsx (5 tests) 937ms
-   ✓ AC2 逾期复审标红（颜色值硬断言 + 反例不红） > 逾期行的日期单元格计算色 = rgb(227,77,89)，整行底色 = rgb(253,236,236)  405ms
- ✓ tests/layout.spec.tsx (6 tests) 1601ms
-   ✓ 页面结构：左树两级 + 右表 8 列 + 筛选联动查询串 > 左树是 space > category 两级：4 个空间、11 个类别，类别挂在对应空间下  323ms
-   ✓ 页面结构：左树两级 + 右表 8 列 + 筛选联动查询串 > 点类别节点：查询串带上 category_id 且分页回到第 1 页  314ms
-   ✓ 页面结构：左树两级 + 右表 8 列 + 筛选联动查询串 > 切空间：清空 category_id、分页回 1（纯函数与界面行为一致）  389ms
- ✓ tests/polling.spec.tsx (8 tests) 1939ms
-   ✓ 入库轮询（需求：上传后轮询入库进度并在行内显示所处阶段） > 页面集成：上传提交后行内从「已上传」推进到「已就绪」，且轮询标记消失  1869ms
- ✓ tests/upload-required.spec.tsx (9 tests) 12659ms
-   ✓ AC4 上传弹窗必填闸门（逐字段矩阵 + 提交调用次数） > 逐项缺一不可：文件 + 六项元数据任意少一项都不许提交（至少覆盖 4 个字段各缺一次）  1093ms
-   ✓ AC4 上传弹窗必填闸门（逐字段矩阵 + 提交调用次数） > 填全（文件 + 六项 + 截止晚于生效）：提交 1 次且 payload 字段齐全  892ms
-   ✓ AC4 上传弹窗必填闸门（逐字段矩阵 + 提交调用次数） > 日期倒挂（截止 11-01 < 生效 11-21）：行内报错且按钮 disabled，提交 0 次  1509ms
-   ✓ AC4 上传弹窗必填闸门（逐字段矩阵 + 提交调用次数） > 文件规则：超过 20 MB 拒绝并维持 disabled；多选只收第一个并显式提示  783ms
-   ✓ AC4 上传弹窗必填闸门（逐字段矩阵 + 提交调用次数） > 页面集成：弹窗内提交只触发一次，提交后关弹窗并在表格首行出现新文档  1281ms
-   ✓ AC4 补充：URL 导入弹窗共用同一套元数据校验（来源地址只收 https） > 六种非法来源地址逐一被拦：按钮 disabled 且提交 0 次  3090ms
-   ✓ AC4 补充：URL 导入弹窗共用同一套元数据校验（来源地址只收 https） > 正向对照：同一表单只把地址换成合法 https 就立刻可提交，payload 带 url 与全部元数据  1939ms
-   ✓ AC4 补充：URL 导入弹窗共用同一套元数据校验（来源地址只收 https） > 页面集成：URL 导入成功后关弹窗，表格首行出现新文档并提示标题  1798ms
+ ✓ tests/query-params.spec.ts (10 tests) 9ms
+ ✓ tests/filter-combo.spec.ts (5 tests) 5ms
+ ✓ tests/overdue-red.spec.tsx (5 tests) 1028ms
+   ✓ AC2 逾期复审标红（颜色值硬断言 + 反例不红） > 逾期行的日期单元格计算色 = rgb(227,77,89)，整行底色 = rgb(253,236,236)  389ms
+ ✓ tests/states.spec.tsx (5 tests) 1183ms
+   ✓ AC1 四态：列表级空 / 加载 / 报错 与 行级入库失败 > 空态：表格显示「暂无文档」，而左侧空间树仍然完整渲染（树节点数 > 0）  388ms
+   ✓ AC1 四态：列表级空 / 加载 / 报错 与 行级入库失败 > 报错态：显示 502 文案与「重新加载」按钮，点击后列表请求次数 +1  319ms
+ ✓ tests/tdesign.spec.tsx (5 tests) 1384ms
+   ✓ 统一技术约定：全部交互控件来自 TDesign React > 列表页：表格 / 4 个下拉 / 3 个按钮 / 树都是 TDesign 组件，且没有原生 select、没有手写 ul 树  554ms
+   ✓ 统一技术约定：全部交互控件来自 TDesign React > 左树：15 个节点全部由 TDesign Tree 渲染（4 个一级空间 + 11 个二级类别）  309ms
+   ✓ 统一技术约定：全部交互控件来自 TDesign React > 上传弹窗：3 个空间/类别/负责人下拉、2 个日期选择器、2 个真 button 提交键  508ms
+ ✓ tests/polling.spec.tsx (8 tests) 2027ms
+   ✓ 入库轮询（需求：上传后轮询入库进度并在行内显示所处阶段） > 页面集成：上传提交后行内从「已上传」推进到「已就绪」，且轮询标记消失  1989ms
+ ✓ tests/layout.spec.tsx (6 tests) 2225ms
+   ✓ 页面结构：左树两级 + 右表 8 列 + 筛选联动查询串 > 左树是 space > category 两级：4 个空间、11 个类别，类别挂在对应空间下  494ms
+   ✓ 页面结构：左树两级 + 右表 8 列 + 筛选联动查询串 > 点类别节点：查询串带上 category_id 且分页回到第 1 页  456ms
+   ✓ 页面结构：左树两级 + 右表 8 列 + 筛选联动查询串 > 切空间：清空 category_id、分页回 1（纯函数与界面行为一致）  464ms
+   ✓ 页面结构：左树两级 + 右表 8 列 + 筛选联动查询串 > 复审到期=已逾期 的筛选只留下逾期行，正常行必须消失（反例守卫）  424ms
+ ✓ tests/upload-required.spec.tsx (9 tests) 8817ms
+   ✓ AC4 上传弹窗必填闸门（逐字段矩阵 + 提交调用次数） > 逐项缺一不可：文件 + 六项元数据任意少一项都不许提交（至少覆盖 4 个字段各缺一次）  1677ms
+   ✓ AC4 上传弹窗必填闸门（逐字段矩阵 + 提交调用次数） > 填全（文件 + 六项 + 截止晚于生效）：提交 1 次且 payload 字段齐全  863ms
+   ✓ AC4 上传弹窗必填闸门（逐字段矩阵 + 提交调用次数） > 日期倒挂（截止 11-01 < 生效 11-21）：行内报错且按钮 disabled，提交 0 次  965ms
+   ✓ AC4 上传弹窗必填闸门（逐字段矩阵 + 提交调用次数） > 文件规则：超过 20 MB 拒绝并维持 disabled；多选只收第一个并显式提示  828ms
+   ✓ AC4 上传弹窗必填闸门（逐字段矩阵 + 提交调用次数） > 页面集成：弹窗内提交只触发一次，提交后关弹窗并在表格首行出现新文档  1309ms
+   ✓ AC4 补充：URL 导入弹窗共用同一套元数据校验（来源地址只收 https） > 六种非法来源地址逐一被拦：按钮 disabled 且提交 0 次  895ms
+   ✓ AC4 补充：URL 导入弹窗共用同一套元数据校验（来源地址只收 https） > 正向对照：同一表单只把地址换成合法 https 就立刻可提交，payload 带 url 与全部元数据  842ms
+   ✓ AC4 补充：URL 导入弹窗共用同一套元数据校验（来源地址只收 https） > 页面集成：URL 导入成功后关弹窗，表格首行出现新文档并提示标题  1181ms
 
- Test Files  7 passed (7)
-      Tests  48 passed (48)
-   Start at  19:15:38
-   Duration  43.35s (transform 8.81s, setup 2.79s, collect 134.05s, tests 18.09s, environment 6.98s, prepare 883ms)
+ Test Files  8 passed (8)
+      Tests  53 passed (53)
+   Start at  19:21:49
+   Duration  35.12s (transform 8.84s, setup 1.62s, collect 137.95s, tests 16.68s, environment 4.43s, prepare 768ms)
 

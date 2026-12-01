@@ -3,18 +3,19 @@
 tsc --noEmit EXIT=0
 vitest run EXIT=0
 vite build EXIT=0
-# static server on port 5296 (pid 28528)
+# static server on port 5296 (pid 23788)
 screenshot EXIT=0
 evidence-logs EXIT=0
- Test Files  7 passed (7)
-      Tests  48 passed (48)
+ Test Files  8 passed (8)
+      Tests  53 passed (53)
 TOTAL SHOTS 14
 CONSOLE ERRORS 0
 WROTE docs/checks/ac1-states.log (19 行)
 WROTE docs/checks/ac2-overdue.log (14 行)
 WROTE docs/checks/ac3-query.log (14 行)
-WROTE docs/checks/ac4-upload.log (14 行)
-WROTE docs/checks/polling.log (6 行)
+WROTE docs/checks/ac4-upload.log (11 行)
+WROTE docs/checks/polling.log (4 行)
 WROTE docs/checks/filter.log (5 行)
+WROTE docs/checks/tdesign.log (11 行)
 WROTE docs/checks/shots-index.log (14 张)
 done TC=0 VT=0 BD=0 SH=0 EV=0

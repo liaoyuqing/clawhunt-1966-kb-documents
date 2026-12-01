@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import DocumentsPage from "../src/pages/kb/admin/documents/index";
 import { ALL_SPACES } from "../src/services/mockService";
 import { changeSpace, createFilters } from "../src/utils/buildQueryParams";
+import { chooseOption } from "./tdcontrol";
 
 const TODAY = "2026-11-21";
 
@@ -66,7 +67,7 @@ describe("页面结构：左树两级 + 右表 8 列 + 筛选联动查询串", (
     const user = userEvent.setup();
     render(<DocumentsPage scenario="ready" today={TODAY} />);
     await waitFor(() => expect(screen.getByTestId("doc-table").getAttribute("data-state")).toBe("ready"));
-    await user.selectOptions(screen.getByTestId("filter-review"), "overdue");
+    await chooseOption(user, "filter-review", "已逾期");
     await waitFor(() => expect(screen.getByTestId("query-string").textContent).toContain("review=overdue"));
     await waitFor(() => {
       const rows = Array.from(document.querySelectorAll("tr[data-row-id]")) as HTMLElement[];

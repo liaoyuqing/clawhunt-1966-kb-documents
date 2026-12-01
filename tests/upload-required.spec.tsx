@@ -6,18 +6,19 @@ import { UploadModal } from "../src/pages/kb/admin/documents/UploadModal";
 import { UrlImportModal } from "../src/pages/kb/admin/documents/UrlImportModal";
 import { ALL_OWNERS, ALL_SPACES } from "../src/services/mockService";
 import { EMPTY_META, MAX_FILE_BYTES, validateMeta } from "../src/pages/kb/admin/documents/metaForm";
+import { chooseOption, chooseRadio, setDate } from "./tdcontrol";
 
 const TODAY = "2026-11-21";
 
-function fillAllMeta(user: ReturnType<typeof userEvent.setup>) {
-  return (async () => {
-    await user.selectOptions(screen.getByTestId("field-space"), "sp-sop");
-    await user.selectOptions(screen.getByTestId("field-category"), "cat-ops");
-    await user.selectOptions(screen.getByTestId("field-owner"), "u-2");
-    await user.click(screen.getByRole("radio", { name: "会员可见" }));
-    await user.type(screen.getByTestId("field-from"), "2026-11-21");
-    await user.type(screen.getByTestId("field-to"), "2026-12-31");
-  })();
+/** 六项元数据逐项填全：空间 / 类别 / 负责人（TDesign Select）、可见范围（Radio）、生效与截止（DatePicker）。 */
+async function fillAllMeta(user: ReturnType<typeof userEvent.setup>) {
+  await chooseOption(user, "field-space", "SOP 标准作业");
+  await chooseOption(user, "field-category", "场地运营");
+  await chooseOption(user, "field-owner", "周慕白");
+  await chooseRadio(user, "会员可见");
+  setDate("field-from", "2026-11-21");
+  setDate("field-to", "2026-12-31");
+  await waitFor(() => expect(screen.getByTestId("field-visibility").querySelector(".t-radio.t-is-checked")).toBeTruthy());
 }
 
 function pickFile(name = "巡检记录.pdf", size = 1024 * 200) {
@@ -57,17 +58,17 @@ describe("AC4 上传弹窗必填闸门（逐字段矩阵 + 提交调用次数）
     await waitFor(() => expect((screen.getByTestId("upload-submit") as HTMLButtonElement).disabled).toBe(false));
     expect(submit().getAttribute("data-enabled")).toBe("true");
 
-    // 3) 清空负责人 -> 回到 disabled（单项缺失即拦截）
-    await user.selectOptions(screen.getByTestId("field-owner"), "");
+    // 3) 把负责人改回占位项（等于清空）-> 回到 disabled（单项缺失即拦截）
+    await chooseOption(user, "field-owner", "请选择负责人");
     expect(submit().disabled).toBe(true);
 
-    // 4) 复位负责人，清空类别 -> 仍 disabled
-    await user.selectOptions(screen.getByTestId("field-owner"), "u-2");
+    // 4) 复位负责人，再把类别改回占位项 -> 仍 disabled
+    await chooseOption(user, "field-owner", "周慕白");
     expect(submit().disabled).toBe(false);
-    await user.selectOptions(screen.getByTestId("field-category"), "");
+    await chooseOption(user, "field-category", "请选择类别");
     expect(submit().disabled).toBe(true);
 
-    // 5) 清空可见范围（取消单选无原生 reset，这里直接换一个空可见范围的实例断言等价规则）
+    // 5) 可见范围缺失：取消单选无原生 reset，这里直接对同一套规则断言等价性
     const errors = validateMeta({ ...EMPTY_META, spaceId: "sp-sop", categoryId: "cat-ops", ownerId: "u-2", effectiveFrom: "2026-11-21", effectiveTo: "2026-12-31" });
     expect(Object.keys(errors)).toEqual(["visibility"]);
   });
@@ -100,19 +101,16 @@ describe("AC4 上传弹窗必填闸门（逐字段矩阵 + 提交调用次数）
     const onSubmit = vi.fn();
     render(<UploadModal visible spaces={ALL_SPACES} owners={ALL_OWNERS} defaultSpaceId="sp-sop" onClose={() => {}} onSubmit={onSubmit} />);
     await fillAllMeta(user);
-    await user.clear(screen.getByTestId("field-from"));
-    await user.type(screen.getByTestId("field-from"), "2026-11-21");
-    await user.clear(screen.getByTestId("field-to"));
-    await user.type(screen.getByTestId("field-to"), "2026-11-01");
+    setDate("field-from", "2026-11-21");
+    setDate("field-to", "2026-11-01");
     const { input, file } = pickFile();
     await user.upload(input, file);
+    await waitFor(() => expect(screen.getByTestId("error-effectiveTo").textContent).toContain("截止日期不能早于生效日期"));
     expect((screen.getByTestId("upload-submit") as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.getByTestId("error-effectiveTo").textContent).toContain("截止日期不能早于生效日期");
     await user.click(screen.getByTestId("upload-submit"));
     expect(onSubmit).toHaveBeenCalledTimes(0);
     // 反向对照：把截止改回合法值后必须恢复可提交
-    await user.clear(screen.getByTestId("field-to"));
-    await user.type(screen.getByTestId("field-to"), "2026-12-01");
+    setDate("field-to", "2026-12-01");
     await waitFor(() => expect((screen.getByTestId("upload-submit") as HTMLButtonElement).disabled).toBe(false));
   });
 
@@ -167,15 +165,14 @@ describe("AC4 补充：URL 导入弹窗共用同一套元数据校验（来源�
     const onSubmit = vi.fn();
     render(<UrlImportModal visible spaces={ALL_SPACES} owners={ALL_OWNERS} defaultSpaceId="sp-sop" onClose={() => {}} onSubmit={onSubmit} />);
     await fillAllMeta(user);
-    const urlInput = screen.getByTestId("field-url");
+    const urlInput = screen.getByTestId("field-url").querySelector("input") as HTMLInputElement;
     const submit = () => screen.getByTestId("url-submit") as HTMLButtonElement;
 
     expect(submit().disabled).toBe(true); // 空地址起点即不可提交
     for (const [label, value] of BAD_URLS) {
-      await user.clear(urlInput);
-      if (value !== "") await user.type(urlInput, value);
-      expect(submit().disabled, label + " 应被拦截").toBe(true);
-      expect(submit().getAttribute("data-enabled")).toBe("false");
+      fireEvent.change(urlInput, { target: { value } });
+      await waitFor(() => expect(submit().disabled, label + " 应被拦截").toBe(true));
+      expect(submit().getAttribute("data-enabled"), label + " 应被拦截").toBe("false");
     }
     await user.click(submit());
     expect(onSubmit).toHaveBeenCalledTimes(0);
@@ -186,15 +183,15 @@ describe("AC4 补充：URL 导入弹窗共用同一套元数据校验（来源�
     const onSubmit = vi.fn();
     render(<UrlImportModal visible spaces={ALL_SPACES} owners={ALL_OWNERS} defaultSpaceId="sp-sop" onClose={() => {}} onSubmit={onSubmit} />);
     await fillAllMeta(user);
-    const urlInput = screen.getByTestId("field-url");
+    const urlInput = screen.getByTestId("field-url").querySelector("input") as HTMLInputElement;
+    const submit = () => screen.getByTestId("url-submit") as HTMLButtonElement;
 
-    await user.type(urlInput, "http://docs.example.com/guide");
-    expect((screen.getByTestId("url-submit") as HTMLButtonElement).disabled).toBe(true);
-    await user.clear(urlInput);
-    await user.type(urlInput, "https://docs.example.com/guide/onboarding");
-    await waitFor(() => expect((screen.getByTestId("url-submit") as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.change(urlInput, { target: { value: "http://docs.example.com/guide" } });
+    await waitFor(() => expect(submit().disabled).toBe(true));
+    fireEvent.change(urlInput, { target: { value: "https://docs.example.com/guide/onboarding" } });
+    await waitFor(() => expect(submit().disabled).toBe(false));
 
-    await user.click(screen.getByTestId("url-submit"));
+    await user.click(submit());
     expect(onSubmit).toHaveBeenCalledTimes(1);
     expect(onSubmit.mock.calls[0][0]).toMatchObject({
       url: "https://docs.example.com/guide/onboarding",
@@ -212,7 +209,8 @@ describe("AC4 补充：URL 导入弹窗共用同一套元数据校验（来源�
     await user.click(screen.getByTestId("open-url-import"));
     await waitFor(() => expect(screen.getByTestId("url-modal")).toBeInTheDocument());
     await fillAllMeta(user);
-    await user.type(screen.getByTestId("field-url"), "https://docs.example.com/guide/onboarding");
+    const urlInput = screen.getByTestId("field-url").querySelector("input") as HTMLInputElement;
+    fireEvent.change(urlInput, { target: { value: "https://docs.example.com/guide/onboarding" } });
     await waitFor(() => expect((screen.getByTestId("url-submit") as HTMLButtonElement).disabled).toBe(false));
     await user.click(screen.getByTestId("url-submit"));
     await waitFor(() => expect(screen.getByTestId("kb-toast")).toBeInTheDocument());

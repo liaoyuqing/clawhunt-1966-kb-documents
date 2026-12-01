@@ -13,6 +13,7 @@ import { SpaceTree } from "./SpaceTree";
 import { DocTable } from "./DocTable";
 import { UploadModal } from "./UploadModal";
 import { UrlImportModal } from "./UrlImportModal";
+import { ActionButton, SelectField, TextField } from "./controls";
 import type { FilePayload, UrlPayload } from "./metaForm";
 import { DEFAULT_TODAY, scenarioDocs, toPayloadDoc } from "./pageModel";
 import { useIngestPolling } from "../../../../hooks/useIngestPolling";
@@ -33,6 +34,19 @@ export interface DocumentsPageProps {
   /** 测试注入：轮询间隔毫秒；默认 3000，只影响节奏，不影响阶段机与终态自停。 */
   pollIntervalMs?: number;
 }
+
+const STATUS_OPTIONS = [
+  { label: "全部状态", value: "" },
+  { label: "草稿", value: "draft" },
+  { label: "已发布", value: "published" },
+  { label: "已归档", value: "archived" },
+];
+
+const REVIEW_OPTIONS = [
+  { label: "不限", value: "" },
+  { label: "7 天内", value: "7d" },
+  { label: "已逾期", value: "overdue" },
+];
 
 export default function DocumentsPage(props: DocumentsPageProps) {
   const spaces = props.spaces ?? ALL_SPACES;
@@ -57,9 +71,22 @@ export default function DocumentsPage(props: DocumentsPageProps) {
 
   const { statuses, polling, start } = useIngestPolling({ intervalMs: props.pollIntervalMs ?? 3000 });
 
- const queryString = useMemo(() => buildQueryString(filters), [filters]);
+  const queryString = useMemo(() => buildQueryString(filters), [filters]);
   const resultCount = docs.length;
   const pageCount = Math.max(1, Math.ceil(resultCount / filters.pageSize));
+
+  const categoryOptions = useMemo(() => {
+    const active = spaces.find((space) => space.id === filters.spaceId);
+    return [
+      { label: "全部类别", value: "" },
+      ...(active?.categories ?? []).map((category) => ({ label: category.name, value: category.id })),
+    ];
+  }, [spaces, filters.spaceId]);
+
+  const ownerOptions = useMemo(
+    () => [{ label: "全部负责人", value: "" }, ...owners.map((owner) => ({ label: owner.name, value: owner.id }))],
+    [owners],
+  );
 
   useEffect(() => {
     // 加载态是「等待中」的稳定演示：不发请求也不落到空/错，骨架一直挂着，
@@ -156,86 +183,72 @@ export default function DocumentsPage(props: DocumentsPageProps) {
           <section className="kb-toolbar" aria-label="筛选与操作">
             <div className="kb-toolbar-row">
               <div className="kb-filters">
-                <label className="kb-filter">
+                <div className="kb-filter">
                   <span className="kb-filter-label">类别</span>
-                  <select
-                    className="kb-input kb-input-sm"
-                    data-testid="filter-category"
+                  <SelectField
+                    testId="filter-category"
+                    width={116}
                     value={filters.categoryId ?? ""}
-                    onChange={(event) => setFilters((prev) => patchFilters(prev, { categoryId: event.target.value || null }))}
-                  >
-                    <option value="">全部类别</option>
-                    {(spaces.find((space) => space.id === filters.spaceId)?.categories ?? []).map((category) => (
-                      <option key={category.id} value={category.id}>
-                        {category.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="kb-filter">
+                    options={categoryOptions}
+                    onChange={(value) => setFilters((prev) => patchFilters(prev, { categoryId: value || null }))}
+                  />
+                </div>
+                <div className="kb-filter">
                   <span className="kb-filter-label">负责人</span>
-                  <select
-                    className="kb-input kb-input-sm"
-                    data-testid="filter-owner"
+                  <SelectField
+                    testId="filter-owner"
+                    width={116}
                     value={filters.ownerId ?? ""}
-                    onChange={(event) => setFilters((prev) => patchFilters(prev, { ownerId: event.target.value || null }))}
-                  >
-                    <option value="">全部负责人</option>
-                    {owners.map((owner) => (
-                      <option key={owner.id} value={owner.id}>
-                        {owner.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="kb-filter">
+                    options={ownerOptions}
+                    onChange={(value) => setFilters((prev) => patchFilters(prev, { ownerId: value || null }))}
+                  />
+                </div>
+                <div className="kb-filter">
                   <span className="kb-filter-label">状态</span>
-                  <select
-                    className="kb-input kb-input-sm"
-                    data-testid="filter-status"
+                  <SelectField
+                    testId="filter-status"
+                    width={116}
                     value={filters.status ?? ""}
-                    onChange={(event) => setFilters((prev) => patchFilters(prev, { status: event.target.value || null }))}
-                  >
-                    <option value="">全部状态</option>
-                    <option value="draft">草稿</option>
-                    <option value="published">已发布</option>
-                    <option value="archived">已归档</option>
-                  </select>
-                </label>
-                <label className="kb-filter">
+                    options={STATUS_OPTIONS}
+                    onChange={(value) => setFilters((prev) => patchFilters(prev, { status: value || null }))}
+                  />
+                </div>
+                <div className="kb-filter">
                   <span className="kb-filter-label">复审到期</span>
-                  <select
-                    className="kb-input kb-input-sm"
-                    data-testid="filter-review"
+                  <SelectField
+                    testId="filter-review"
+                    width={116}
                     value={filters.review}
-                    onChange={(event) => setFilters((prev) => patchFilters(prev, { review: event.target.value as DocFilterState["review"] }))}
-                  >
-                    <option value="">不限</option>
-                    <option value="7d">7 天内</option>
-                    <option value="overdue">已逾期</option>
-                  </select>
-                </label>
-                <label className="kb-filter kb-filter-wide">
+                    options={REVIEW_OPTIONS}
+                    onChange={(value) => setFilters((prev) => patchFilters(prev, { review: value as DocFilterState["review"] }))}
+                  />
+                </div>
+                <div className="kb-filter kb-filter-wide">
                   <span className="kb-filter-label">关键字</span>
-                  <input
-                    className="kb-input kb-input-sm"
-                    data-testid="filter-keyword"
+                  <TextField
+                    testId="filter-keyword"
                     placeholder="标题或类别"
                     value={filters.keyword}
-                    onChange={(event) => setFilters((prev) => patchFilters(prev, { keyword: event.target.value }))}
+                    onChange={(value) => setFilters((prev) => patchFilters(prev, { keyword: value }))}
                   />
-                </label>
-                <button type="button" className="kb-btn kb-btn-plain" data-testid="filter-reset" onClick={() => setFilters((prev) => clearFilters(prev))}>
+                </div>
+                <ActionButton
+                  className="kb-btn-reset"
+                  data-testid="filter-reset"
+                  theme="default"
+                  variant="text"
+                  onClick={() => setFilters((prev) => clearFilters(prev))}
+                >
                   清空筛选
-                </button>
+                </ActionButton>
               </div>
               <div className="kb-actions">
-                <button type="button" className="kb-btn" data-testid="open-url-import" onClick={() => setUrlOpen(true)}>
+                <ActionButton data-testid="open-url-import" theme="default" onClick={() => setUrlOpen(true)}>
                   从 URL 导入
-                </button>
-                <button type="button" className="kb-btn kb-btn-primary" data-testid="open-upload" onClick={() => setUploadOpen(true)}>
+                </ActionButton>
+                <ActionButton data-testid="open-upload" theme="primary" onClick={() => setUploadOpen(true)}>
                   上传文档
-                </button>
+                </ActionButton>
               </div>
             </div>
             <div className="kb-query-line" data-testid="query-preview" data-query={queryString}>
@@ -255,9 +268,18 @@ export default function DocumentsPage(props: DocumentsPageProps) {
             {toast ? (
               <div className="kb-toast" data-testid="kb-toast" role="status">
                 {toast}
-                <button type="button" className="kb-toast-close" aria-label="关闭提示" onClick={() => setToast("")}>
+                <ActionButton
+                  className="kb-toast-close"
+                  data-testid="toast-close"
+                  theme="success"
+                  variant="text"
+                  shape="circle"
+                  size="small"
+                  aria-label="关闭提示"
+                  onClick={() => setToast("")}
+                >
                   ×
-                </button>
+                </ActionButton>
               </div>
             ) : null}
             <DocTable

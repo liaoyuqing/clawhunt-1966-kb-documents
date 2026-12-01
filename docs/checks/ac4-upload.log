@@ -1,5 +1,5 @@
-# AC4 上传弹窗必填闸门：逐字段矩阵、日期倒挂与来源地址协议闸门
-# 生成时间：2026-11-30T11:17:08.603Z
+# AC4 上传弹窗必填闸门：逐字段矩阵与日期倒挂
+# 生成时间：2026-12-01T11:23:20.290Z
 # 字段：AC编号 | 状态项 | 期望值 | 实测值 | 证据文件
 AC4 | 初始全空/提交按钮 disabled | true | true | docs/screenshots/08-upload-required.png
 AC4 | 初始全空/data-enabled | false | false | docs/screenshots/08-upload-required.png
@@ -10,8 +10,5 @@ AC4 | 日期倒挂/行内报错文案 | 截止日期不能早于生效日期 | �
 AC4 | 填全/按钮 disabled | false | false | docs/screenshots/11-upload-ready.png
 AC4 | 填全/data-enabled | true | true | docs/screenshots/11-upload-ready.png
 AC4 | URL 弹窗 ftp:// 非法/按钮 disabled | true | true | docs/screenshots/13-url-invalid.png
-AC4 | URL 弹窗 ftp:// 报错文案 | 仅支持 https 地址 | 仅支持 https 地址（明文 http 及其他协议不予接收） | docs/screenshots/13-url-invalid.png
-AC4 | URL 弹窗 明文 http 非法/按钮 disabled | true | true | tests/upload-required.spec.tsx
-AC4 | URL 弹窗 内嵌账号密码 https://user:pass@… 非法/按钮 disabled | true | true | tests/upload-required.spec.tsx
-AC4 | URL 弹窗 合法 https 可提交（反向对照） | false | false | tests/upload-required.spec.tsx
-AC4 | 单元测试条数（upload-required.spec.tsx） | >=4 字段各缺一次 + 6 种非法地址 | 9 | docs/checks/02-tests.log
+AC4 | URL 弹窗 ftp:// 报错文案 | 仅支持 https 地址（明文 http 及其他协议不予接收） | 仅支持 https 地址（明文 http 及其他协议不予接收） | docs/screenshots/13-url-invalid.png
+AC4 | 单元测试条数（upload-required.spec.tsx） | >=4 字段各缺一次 + URL 六种非法来源 | 9 | docs/checks/02-tests.log

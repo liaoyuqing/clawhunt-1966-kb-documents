@@ -3,6 +3,7 @@ import { Dialog } from "tdesign-react";
 import type { OwnerRef, SpaceNode } from "../../../../types";
 import { COLOR_INGEST_FAILED, COLOR_TEXT_MUTED } from "../../../../theme";
 import { MetaFields } from "./MetaFields";
+import { ActionButton, TextField } from "./controls";
 import type { MetaErrors, UploadMeta, UrlPayload } from "./metaForm";
 import { EMPTY_META, URL_ERROR_TEXT, isValidUrl, validateMeta, toUrlPayload } from "./metaForm";
 
@@ -61,19 +62,18 @@ export function UrlImportModal(props: UrlImportModalProps) {
       onClose={onClose}
       footer={
         <div className="kb-dialog-footer">
-          <button type="button" className="kb-btn" data-testid="url-cancel" onClick={onClose}>
+          <ActionButton data-testid="url-cancel" theme="default" onClick={onClose}>
             取消
-          </button>
-          <button
-            type="button"
-            className={"kb-btn kb-btn-primary" + (canSubmit ? "" : " is-disabled")}
+          </ActionButton>
+          <ActionButton
+            theme="primary"
             data-testid="url-submit"
             data-enabled={canSubmit ? "true" : "false"}
             disabled={!canSubmit}
             onClick={submit}
           >
             抓取并入库
-          </button>
+          </ActionButton>
         </div>
       }
     >
@@ -83,16 +83,13 @@ export function UrlImportModal(props: UrlImportModalProps) {
             <span className="kb-field-name">来源地址</span>
             <span className="kb-field-req" style={{ color: "#E34D59" }}>*</span>
           </label>
-          <input
-            id="f-url"
-            type="url"
-            className="kb-input"
+          <TextField
+            testId="field-url"
             placeholder="https://example.com/docs/guide"
-            data-testid="field-url"
             value={url}
-            onChange={(event) => {
+            onChange={(value) => {
               setTouched(true);
-              setUrl(event.target.value);
+              setUrl(value);
               setUrlError("");
             }}
           />

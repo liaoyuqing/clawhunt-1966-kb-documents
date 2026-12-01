@@ -1,0 +1,14 @@
+# 统一技术约定：交互控件全部为 TDesign React 组件（真实 DOM 计数 + 反向对照）
+# 生成时间：2026-12-01T11:23:20.292Z
+# 字段：AC编号 | 状态项 | 期望值 | 实测值 | 证据文件
+约定 | 列表页 .t-table 数量 | 1 | 1 | docs/screenshots/07-overdue-full-list.png
+约定 | 列表页 .t-select 数量（类别/负责人/状态/复审到期） | 4 | 4 | docs/screenshots/01-empty.png
+约定 | 列表页 button.t-button 数量（清空筛选/URL 导入/上传文档） | 3 | 3 | docs/screenshots/01-empty.png
+约定 | 列表页 .t-tree 数量 | 1 | 1 | docs/screenshots/01-empty.png
+约定 | 左树 .t-tree__item[data-value] 节点数 | 15（4 空间 + 11 类别） | 15 | docs/screenshots/01-empty.png
+约定 | 反例：页面内原生 <select> 数量 | 0（改造前为 4） | 0 | docs/screenshots/01-empty.png
+约定 | 反例：页面内 input[type=date] 数量 | 0 | 0 | docs/screenshots/13-url-invalid.png
+约定 | 上传弹窗 .t-select / .t-date-picker / button.t-button | 3 / 2 / 2 | 见 tests/tdesign.spec.tsx 用例 3（同一时刻 DOM 逐项断言） | tests/tdesign.spec.tsx
+约定 | 反向对照：纯原生片段跑同一判定函数 | 5 项全部报红 | violations=[table,select,button,tree,datepicker] | tests/tdesign.spec.tsx
+约定 | 反向对照（半改造）：仅表格换成 TDesign | 只剩 4 项红 | violations=[select,button,tree,datepicker] | tests/tdesign.spec.tsx
+约定 | tdesign.spec.tsx 用例条数 | 5 | 5 passed | docs/checks/02-tests.log

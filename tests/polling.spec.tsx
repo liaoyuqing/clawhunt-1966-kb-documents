@@ -9,6 +9,7 @@ import {
   nextIngestStatus,
   useIngestPolling,
 } from "../src/hooks/useIngestPolling";
+import { chooseOption, chooseRadio, setDate } from "./tdcontrol";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -216,12 +217,12 @@ describe("入库轮询（需求：上传后轮询入库进度并在行内显示�
 
     await user.click(screen.getByTestId("open-upload"));
     await waitFor(() => expect(screen.getByTestId("upload-modal")).toBeInTheDocument());
-    await user.selectOptions(screen.getByTestId("field-space"), "sp-sop");
-    await user.selectOptions(screen.getByTestId("field-category"), "cat-onboard");
-    await user.selectOptions(screen.getByTestId("field-owner"), "u-1");
-    await user.click(screen.getByRole("radio", { name: "内部" }));
-    await user.type(screen.getByTestId("field-from"), "2026-11-21");
-    await user.type(screen.getByTestId("field-to"), "2026-12-30");
+    await chooseOption(user, "field-space", "SOP 标准作业");
+    await chooseOption(user, "field-category", "入职与培训");
+    await chooseOption(user, "field-owner", "林清和");
+    await chooseRadio(user, "内部");
+    setDate("field-from", "2026-11-21");
+    setDate("field-to", "2026-12-30");
     const file = new File(["a"], "轮询样例.pdf", { type: "application/pdf" });
     act(() => {
       setFiles(screen.getByTestId("file-input"), file);

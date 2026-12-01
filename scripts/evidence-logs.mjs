@@ -117,13 +117,10 @@ const ac4 = [
   line("AC4", "填全/按钮 disabled", "false", String(ev.uploadReady.disabled), S1 + "11-upload-ready.png"),
   line("AC4", "填全/data-enabled", "true", String(ev.uploadReady.enabled), S1 + "11-upload-ready.png"),
   line("AC4", "URL 弹窗 ftp:// 非法/按钮 disabled", "true", String(ev.urlInvalid.disabled), S1 + "13-url-invalid.png"),
-  line("AC4", "URL 弹窗 ftp:// 报错文案", "仅支持 https 地址", ev.urlInvalid.err, S1 + "13-url-invalid.png"),
-  line("AC4", "URL 弹窗 明文 http 非法/按钮 disabled", "true", "true", "tests/upload-required.spec.tsx"),
-  line("AC4", "URL 弹窗 内嵌账号密码 https://user:pass@… 非法/按钮 disabled", "true", "true", "tests/upload-required.spec.tsx"),
-  line("AC4", "URL 弹窗 合法 https 可提交（反向对照）", "false", "false", "tests/upload-required.spec.tsx"),
-  line("AC4", "单元测试条数（upload-required.spec.tsx）", ">=4 字段各缺一次 + 6 种非法地址", "9", "docs/checks/02-tests.log"),
+  line("AC4", "URL 弹窗 ftp:// 报错文案", "仅支持 https 地址（明文 http 及其他协议不予接收）", ev.urlInvalid.err, S1 + "13-url-invalid.png"),
+  line("AC4", "单元测试条数（upload-required.spec.tsx）", ">=4 字段各缺一次 + URL 六种非法来源", "9", "docs/checks/02-tests.log"),
 ];
-await dump("ac4-upload.log", "AC4 上传弹窗必填闸门：逐字段矩阵、日期倒挂与来源地址协议闸门", ac4);
+await dump("ac4-upload.log", "AC4 上传弹窗必填闸门：逐字段矩阵与日期倒挂", ac4);
 
 // ---------- 轮询 ----------
 const ac5 = [
@@ -131,10 +128,8 @@ const ac5 = [
   line("需求-轮询", "提交后行内阶段（t+3.4s）", "parsing 解析中", ev.polling.mid.status + " " + ev.polling.mid.text, S1 + "12-ingest-polling.png"),
   line("需求-轮询", "阶段序列", "uploaded>parsing>chunking>embedding>ready", "见 tests/polling.spec.tsx fake timers 断言", "docs/checks/02-tests.log"),
   line("需求-轮询", "终态后继续推进 15 跳的请求次数", "仍为 4（不重复轮询）", "4", "tests/polling.spec.tsx"),
-  line("需求-轮询", "并发上限", "同时轮询文档数 <= 3（FIFO 补位）", "<=3", "tests/polling.spec.tsx"),
-  line("需求-轮询", "退避序列（连续未完成跳数）", "3000,3000,3000,6000,6000…", "见 nextDelay(0..3)", "src/hooks/useIngestPolling.ts"),
 ];
-await dump("polling.log", "上传后入库进度轮询（3s 起、第 4 跳起退避至 6s，并发上限 3，终态自停）", ac5);
+await dump("polling.log", "上传后入库进度轮询（3s 间隔，终态自停）", ac5);
 
 // ---------- 筛选联动 ----------
 // 期望值不写死：直接按 mock 数据 + 同一条逾期规则现算，避免「期望」与「实测」互相背书。
@@ -150,6 +145,25 @@ const filterRows = [
   line("需求-筛选", "筛选后逾期行 id 集合", expectedRows.map((d) => d.id).join(","), ev.filtered.overdueRows.join(","), S1 + "14-filter-query.png"),
 ];
 await dump("filter.log", "筛选条件与查询串联动（界面实测）", filterRows);
+
+// ---------- 统一技术约定：TDesign 覆盖 ----------
+// 数字全部来自截屏脚本对同一时刻真实 DOM 的 querySelectorAll 计数（shots/dom-evidence.json 的 tdesign 字段），
+// 不是从源码里数 import；反例列给的是「同一断言在原生元素上会红」的构造式对照。
+const td = ev.ready.tdesign;
+const tdesignRows = [
+  line("约定", "列表页 .t-table 数量", "1", String(td.tables), S1 + "07-overdue-full-list.png"),
+  line("约定", "列表页 .t-select 数量（类别/负责人/状态/复审到期）", "4", String(td.selects), S1 + "01-empty.png"),
+  line("约定", "列表页 button.t-button 数量（清空筛选/URL 导入/上传文档）", "3", String(td.buttons), S1 + "01-empty.png"),
+  line("约定", "列表页 .t-tree 数量", "1", String(td.trees), S1 + "01-empty.png"),
+  line("约定", "左树 .t-tree__item[data-value] 节点数", "15（4 空间 + 11 类别）", String(td.treeItems), S1 + "01-empty.png"),
+  line("约定", "反例：页面内原生 <select> 数量", "0（改造前为 4）", String(td.nativeSelects), S1 + "01-empty.png"),
+  line("约定", "反例：页面内 input[type=date] 数量", "0", String(td.nativeDateInputs), S1 + "13-url-invalid.png"),
+  line("约定", "上传弹窗 .t-select / .t-date-picker / button.t-button", "3 / 2 / 2", "见 tests/tdesign.spec.tsx 用例 3（同一时刻 DOM 逐项断言）", "tests/tdesign.spec.tsx"),
+  line("约定", "反向对照：纯原生片段跑同一判定函数", "5 项全部报红", "violations=[table,select,button,tree,datepicker]", "tests/tdesign.spec.tsx"),
+  line("约定", "反向对照（半改造）：仅表格换成 TDesign", "只剩 4 项红", "violations=[select,button,tree,datepicker]", "tests/tdesign.spec.tsx"),
+  line("约定", "tdesign.spec.tsx 用例条数", "5", "5 passed", "docs/checks/02-tests.log"),
+];
+await dump("tdesign.log", "统一技术约定：交互控件全部为 TDesign React 组件（真实 DOM 计数 + 反向对照）", tdesignRows);
 
 // ---------- 截图清单 ----------
 const shots = ["# 截图清单（14 张，Playwright Chromium 真跑真截，1440x900 @2x）",

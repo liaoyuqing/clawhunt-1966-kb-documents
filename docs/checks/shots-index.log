@@ -12,5 +12,5 @@
 11 | docs/screenshots/11-upload-ready.png | 文件 + 六项元数据齐备且截止晚于生效：提交按钮可用
 12 | docs/screenshots/12-ingest-polling.png | 新上传行行内轮询：uploaded -> parsing 的阶段推进（3s 一跳）
 13 | docs/screenshots/13-url-invalid.png | URL 导入：ftp:// 协议被判非法，按钮不可点
-14 | docs/screenshots/14-filter-query.png | 组合筛选（负责人 + 已逾期）：查询串与表格结果同步，只剩逾期行
+14 | docs/screenshots/14-filter-query.png | 组合筛选（状态=已发布 + 复审到期=已逾期）：查询串与表格结果同步，只剩逾期行
 # 控制台错误数：0

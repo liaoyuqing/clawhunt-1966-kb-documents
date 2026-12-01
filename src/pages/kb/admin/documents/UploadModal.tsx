@@ -3,6 +3,7 @@ import { Dialog } from "tdesign-react";
 import type { OwnerRef, SpaceNode } from "../../../../types";
 import { COLOR_INGEST_FAILED, COLOR_TEXT_MUTED, COLOR_TEXT_SECONDARY } from "../../../../theme";
 import { MetaFields } from "./MetaFields";
+import { ActionButton } from "./controls";
 import type { FilePayload, MetaErrors, UploadMeta } from "./metaForm";
 import { EMPTY_META, MAX_FILE_BYTES, validateMeta, toFilePayload, FIELD_LABEL } from "./metaForm";
 
@@ -101,19 +102,18 @@ export function UploadModal(props: UploadModalProps) {
       onClose={onClose}
       footer={
         <div className="kb-dialog-footer">
-          <button type="button" className="kb-btn" data-testid="upload-cancel" onClick={onClose}>
+          <ActionButton data-testid="upload-cancel" theme="default" onClick={onClose}>
             取消
-          </button>
-          <button
-            type="button"
-            className={"kb-btn kb-btn-primary" + (canSubmit ? "" : " is-disabled")}
+          </ActionButton>
+          <ActionButton
+            theme="primary"
             data-testid="upload-submit"
             data-enabled={canSubmit ? "true" : "false"}
             disabled={!canSubmit}
             onClick={submit}
           >
             提交入库
-          </button>
+          </ActionButton>
         </div>
       }
     >

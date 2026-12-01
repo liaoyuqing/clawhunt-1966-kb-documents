@@ -1,13 +1,13 @@
 vite v7.3.8 building client environment for production...
 transforming...
-✓ 3910 modules transformed.
+✓ 3911 modules transformed.
 Generated an empty chunk: "react".
 rendering chunks...
 computing gzip size...
-dist/index.html                     0.59 kB │ gzip:   0.36 kB
+dist/index.html                     0.58 kB │ gzip:   0.36 kB
 dist/assets/index-D9FvuPc_.css     26.37 kB │ gzip:   5.18 kB
 dist/assets/tdesign-DWc1kX4G.css  516.70 kB │ gzip:  53.12 kB
 dist/assets/react-l0sNRNKZ.js       0.00 kB │ gzip:   0.02 kB
-dist/assets/index-C4QS49UY.js      35.16 kB │ gzip:  11.39 kB
-dist/assets/tdesign-DzfeWcwQ.js   664.82 kB │ gzip: 202.27 kB
-✓ built in 25.52s
+dist/assets/index-A5Een5nj.js      34.83 kB │ gzip:  11.56 kB
+dist/assets/tdesign-YKFZ01ng.js   827.90 kB │ gzip: 248.13 kB
+✓ built in 25.65s

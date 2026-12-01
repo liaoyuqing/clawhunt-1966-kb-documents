@@ -1,7 +1,9 @@
+import { Radio } from "tdesign-react";
 import type { SpaceNode, OwnerRef, Visibility } from "../../../../types";
 import type { MetaErrors, UploadMeta } from "./metaForm";
 import { FIELD_LABEL } from "./metaForm";
 import { COLOR_TEXT_MUTED } from "../../../../theme";
+import { DateField, SelectField } from "./controls";
 
 export interface MetaFieldsProps {
   meta: UploadMeta;
@@ -45,98 +47,68 @@ export function MetaFields({ meta, errors, spaces, owners, disabled, onChange, m
     <div className="kb-fields" data-testid="meta-fields" data-mode={mode}>
       <div className="kb-fields-grid">
         <FieldShell field="spaceId" label={FIELD_LABEL.spaceId} required error={errors.spaceId}>
-          <select
-            id="f-spaceId"
-            className="kb-input"
-            data-testid="field-space"
+          <SelectField
+            testId="field-space"
             value={meta.spaceId}
             disabled={disabled}
-            onChange={(event) => onChange({ spaceId: event.target.value, categoryId: "" })}
-          >
-            <option value="">请选择空间</option>
-            {spaces.map((space) => (
-              <option key={space.id} value={space.id}>
-                {space.name}
-              </option>
-            ))}
-          </select>
+            placeholder="请选择空间"
+            options={[{ label: "请选择空间", value: "" }, ...spaces.map((space) => ({ label: space.name, value: space.id }))]}
+            onChange={(value) => onChange({ spaceId: value, categoryId: "" })}
+          />
         </FieldShell>
 
         <FieldShell field="categoryId" label={FIELD_LABEL.categoryId} required error={errors.categoryId}>
-          <select
-            id="f-categoryId"
-            className="kb-input"
-            data-testid="field-category"
+          <SelectField
+            testId="field-category"
             value={meta.categoryId}
             disabled={disabled || !activeSpace}
-            onChange={(event) => onChange({ categoryId: event.target.value })}
-          >
-            <option value="">{activeSpace ? "请选择类别" : "先选择空间"}</option>
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </select>
+            placeholder={activeSpace ? "请选择类别" : "先选择空间"}
+            options={[
+              { label: activeSpace ? "请选择类别" : "先选择空间", value: "" },
+              ...categories.map((category) => ({ label: category.name, value: category.id })),
+            ]}
+            onChange={(value) => onChange({ categoryId: value })}
+          />
         </FieldShell>
 
         <FieldShell field="ownerId" label={FIELD_LABEL.ownerId} required error={errors.ownerId}>
-          <select
-            id="f-ownerId"
-            className="kb-input"
-            data-testid="field-owner"
+          <SelectField
+            testId="field-owner"
             value={meta.ownerId}
             disabled={disabled}
-            onChange={(event) => onChange({ ownerId: event.target.value })}
-          >
-            <option value="">请选择负责人</option>
-            {owners.map((owner) => (
-              <option key={owner.id} value={owner.id}>
-                {owner.name}
-              </option>
-            ))}
-          </select>
+            placeholder="请选择负责人"
+            options={[{ label: "请选择负责人", value: "" }, ...owners.map((owner) => ({ label: owner.name, value: owner.id }))]}
+            onChange={(value) => onChange({ ownerId: value })}
+          />
         </FieldShell>
 
         <FieldShell field="visibility" label={FIELD_LABEL.visibility} required error={errors.visibility}>
-          <div className="kb-radio-row" data-testid="field-visibility">
-            {VISIBILITY_OPTIONS.map((option) => (
-              <label key={option.value} className="kb-radio" title={option.hint}>
-                <input
-                  type="radio"
-                  name={mode + "-visibility"}
-                  value={option.value}
-                  checked={meta.visibility === option.value}
-                  disabled={disabled}
-                  onChange={() => onChange({ visibility: option.value })}
-                />
-                <span>{option.label}</span>
-              </label>
-            ))}
-          </div>
+          <span data-testid="field-visibility">
+            <Radio.Group
+              name={mode + "-visibility"}
+              value={meta.visibility}
+              disabled={disabled}
+              onChange={(value) => onChange({ visibility: value as Visibility })}
+              options={VISIBILITY_OPTIONS.map((option) => ({ label: option.label, value: option.value }))}
+            />
+          </span>
         </FieldShell>
 
         <FieldShell field="effectiveFrom" label={FIELD_LABEL.effectiveFrom} required error={errors.effectiveFrom}>
-          <input
-            id="f-effectiveFrom"
-            type="date"
-            className="kb-input"
-            data-testid="field-from"
+          <DateField
+            testId="field-from"
             value={meta.effectiveFrom}
             disabled={disabled}
-            onChange={(event) => onChange({ effectiveFrom: event.target.value })}
+            onChange={(value) => onChange({ effectiveFrom: value })}
           />
         </FieldShell>
 
         <FieldShell field="effectiveTo" label={FIELD_LABEL.effectiveTo} required error={errors.effectiveTo}>
-          <input
-            id="f-effectiveTo"
-            type="date"
-            className="kb-input"
-            data-testid="field-to"
+          <DateField
+            testId="field-to"
             value={meta.effectiveTo}
             disabled={disabled}
-            onChange={(event) => onChange({ effectiveTo: event.target.value })}
+            onChange={(value) => onChange({ effectiveTo: value })}
           />
         </FieldShell>
       </div>
